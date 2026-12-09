@@ -26,7 +26,7 @@ export const getBalanceData = (
   const filteredExpenses = filterExpensesByTime(expenses, timeRange);
 
   const totalSales = filteredSales.reduce(
-    (acc, sale) => acc + sale.finalPrice,
+    (acc, sale) => acc + sale.total_value,
     0
   );
   const totalExpenses = filteredExpenses.reduce(
@@ -63,11 +63,11 @@ export const getBalanceDataGrowth = (
   const monthlyExpenses: { [key: string]: number } = {};
 
   filteredSales.forEach((sale) => {
-    const date = parse(sale.date, "yyyy-MM-dd", new Date());
+    const date = new Date(sale.created_at);
     const monthYear = `${date.getFullYear()}-${String(
       date.getMonth() + 1
     ).padStart(2, "0")}`;
-    monthlySales[monthYear] = (monthlySales[monthYear] || 0) + sale.finalPrice;
+    monthlySales[monthYear] = (monthlySales[monthYear] || 0) + sale.total_value;
   });
 
   filteredExpenses.forEach((expense) => {

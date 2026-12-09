@@ -1,4 +1,3 @@
-import { Sales } from "./../../../../frontend/src/types/types";
 import z from "zod";
 import type { FastifyInstance } from "fastify";
 import { parse, subWeeks, startOfMonth, startOfYear, isWithinInterval, subMonths } from "date-fns";

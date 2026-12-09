@@ -3,7 +3,6 @@ import * as Yup from "yup";
 import { Eye, EyeClosed, User, Lock } from "lucide-react";
 import api from "../../api/axios-client.ts";
 import { useState } from "react";
-import { CheckboxLoginRegister } from "../common/CheckboxLoginRegister";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";

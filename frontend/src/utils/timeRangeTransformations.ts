@@ -1,5 +1,3 @@
-import { format } from "path";
-
 function formatDate(date: Date): string {
   // Retorna YYYY-MM-DD
   return date.toISOString().split("T")[0];
