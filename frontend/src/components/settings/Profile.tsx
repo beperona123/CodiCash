@@ -24,7 +24,6 @@ const formatPhone = (value: string) => {
 
 // remove parênteses/espacos/traços deixando só dígitos
 const unformatPhone = (value: string) => (value || "").replace(/\D/g, "");
-const phoneRegex = /^\+?\d{10,15}$/;
 
 const validationSchema = Yup.object().shape({
   fullName: Yup.string().min(2, "O nome deve ter pelo menos 2 caracteres").optional(),

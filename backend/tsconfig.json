@@ -3,11 +3,13 @@
     "target": "ES2020",
     "module": "CommonJS",
     "moduleResolution": "node",
+    "rootDir": "src",
+    "outDir": "dist",
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "strict": true,
-    "outDir": "dist"
+    "skipLibCheck": true
   },
-  "include": ["src", "prisma", "src/**/*.ts", "src/@types/**/*.d.ts", "src/scripts"],
-  "exclude": ["node_modules", "src/tests"]
+  "include": ["src/**/*.ts", "src/@types/**/*.d.ts"],
+  "exclude": ["node_modules", "dist", "src/tests"]
 }

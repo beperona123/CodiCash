@@ -1,4 +1,4 @@
-import { parse, subWeeks, startOfMonth, startOfYear, isWithinInterval, subMonths } from "date-fns";
+import { subWeeks, startOfMonth, startOfYear, isWithinInterval, subMonths } from "date-fns";
 import { Sales, TimeRange } from "../types/types";
 
 // Filtro por período
@@ -39,7 +39,7 @@ export const filterSalesByTime = (sales: Sales[] | undefined, filter: TimeRange)
   }
 
   return sales.filter((sale) => {
-    const saleDate = new Date(sale.date);
+    const saleDate = new Date(sale.created_at);
     return isWithinInterval(saleDate, { start: startDate, end: endDate });
   });
 };
@@ -48,9 +48,9 @@ export const filterSalesByTime = (sales: Sales[] | undefined, filter: TimeRange)
 export const getSalesGrowthData = (sales: Sales[] = []) => {
   const monthlyTotals: { [key: string]: number } = {};
   sales.forEach((sale) => {
-    const date = parse(sale.date, "yyyy-MM-dd", new Date());
+    const date = new Date(sale.created_at);
     const monthYear = `${date.getFullYear()}-${date.getMonth() + 1}`;
-    monthlyTotals[monthYear] = (monthlyTotals[monthYear] || 0) + sale.finalPrice;
+    monthlyTotals[monthYear] = (monthlyTotals[monthYear] || 0) + sale.total_value;
   });
 
   return Object.entries(monthlyTotals)
@@ -104,10 +104,10 @@ export const getSalesGrowthData = (sales: Sales[] = []) => {
 export const getSalesTypesData = (sales: Sales[] = []) => {
   const totals = sales.reduce(
     (acc, sale) => {
-      if (sale.course.type === "presencial") {
-        acc.presencial += sale.finalPrice;
+      if (sale.course_type === "presencial") {
+        acc.presencial += sale.total_value;
       } else {
-        acc.online += sale.finalPrice;
+        acc.online += sale.total_value;
       }
       return acc;
     },
@@ -121,8 +121,8 @@ export const getSalesTypesData = (sales: Sales[] = []) => {
 export const getSalesCoursesData = (sales: Sales[] = []) => {
   const totalsByCourse: { [key: string]: number } = {};
   sales.forEach((sale) => {
-    const courseName = sale.course.name;
-    totalsByCourse[courseName] = (totalsByCourse[courseName] || 0) + sale.finalPrice;
+    const courseName = sale.course;
+    totalsByCourse[courseName] = (totalsByCourse[courseName] || 0) + sale.total_value;
   });
 
   return Object.entries(totalsByCourse).map(([name, value]) => ({
