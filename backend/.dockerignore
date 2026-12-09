@@ -1,10 +1,8 @@
-# Exclui a pasta de dependencias Node.js
 node_modules
-
-# Exclui pastas de cache/build
+dist
 .env
 .env.local
-
-# Exclui ferramentas de desenvolvimento
+.env.test
+.env.*.local
 .git
 .gitignore

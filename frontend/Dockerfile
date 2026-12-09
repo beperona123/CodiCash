@@ -1,23 +1,33 @@
-# 1. Fase de Build (usa Node para compilar o React/Vite)
-FROM node:20-alpine AS builder
-
+# -----------------------------------------------------------
+# DEPENDENCIES
+# -----------------------------------------------------------
+FROM node:22-alpine AS deps
 WORKDIR /app
-
 COPY package.json package-lock.json ./
-RUN npm install
+RUN npm ci
 
+# -----------------------------------------------------------
+# DEVELOPMENT
+# -----------------------------------------------------------
+FROM deps AS development
 COPY . .
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
 
-# Comando de Build para o Vite
+# -----------------------------------------------------------
+# BUILDER
+# -----------------------------------------------------------
+FROM deps AS builder
+ARG VITE_API_URL=http://localhost:3000
+ENV VITE_API_URL=${VITE_API_URL}
+COPY . .
 RUN npm run build
 
-# --- FIM DA FASE BUILD ---
-
-# 2. Fase de Produção (Servir arquivos estáticos com Nginx)
+# -----------------------------------------------------------
+# PRODUCTION (Nginx)
+# -----------------------------------------------------------
 FROM nginx:alpine AS production
-
-# Copia os arquivos estáticos gerados (dist) para o diretório padrão do Nginx
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
-
-# A porta padrão do Nginx é 80
 EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

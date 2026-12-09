@@ -1,59 +1,55 @@
 # -----------------------------------------------------------
-# FASE 1: BUILDER
+# BASE
 # -----------------------------------------------------------
-FROM node:20-alpine AS builder
-
+FROM node:22-alpine AS base
 WORKDIR /app
 
-RUN apk add --no-cache dos2unix
+# -----------------------------------------------------------
+# DEPENDENCIES (dev + prod)
+# -----------------------------------------------------------
+FROM base AS deps
+COPY package.json package-lock.json ./
+RUN npm ci
 
-ADD https://raw.githubusercontent.com/vishnubob/wait-for-it/master/wait-for-it.sh /usr/local/bin/wait-for-it
-RUN chmod +x /usr/local/bin/wait-for-it
-
-# Instalar deps
-ARG DATABASE_URL
-# Converte o ARG em variável de ambiente
-ENV DATABASE_URL=$DATABASE_URL
-
-RUN echo "Database variable: $DATABASE_URL"
-
-COPY package*.json .
-
-RUN npm install
-
-# Copia tudo
-COPY . .
-
+# -----------------------------------------------------------
+# DEVELOPMENT
+# -----------------------------------------------------------
+FROM deps AS development
+COPY prisma ./prisma
+COPY prisma.config.ts ./
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN rm -f .env .env.local
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" npx prisma generate
+COPY . .
+EXPOSE 3000
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["npx", "tsx", "watch", "src/server.ts"]
 
-RUN npx prisma generate
-
-# Build final
+# -----------------------------------------------------------
+# BUILDER
+# -----------------------------------------------------------
+FROM deps AS builder
+COPY . .
+RUN rm -f .env .env.local .env.test .env.*.local
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" npx prisma generate
 RUN npm run build
 
 # -----------------------------------------------------------
-# FASE 2: PRODUCTION
+# PRODUCTION
 # -----------------------------------------------------------
-FROM node:20-alpine AS production
-
-WORKDIR /app
+FROM base AS production
+ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts
+RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /usr/local/bin/entrypoint.sh /usr/local/bin/entrypoint.sh
-
-# Precisamos do DATABASE_URL no container final!!
-ARG DATABASE_URL
-ENV DATABASE_URL=${DATABASE_URL}
-
-RUN chmod +x /usr/local/bin/entrypoint.sh
-
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-
-CMD ["npm", "run", "start:prod"]
+COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 3000
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["node", "dist/server.js"]
