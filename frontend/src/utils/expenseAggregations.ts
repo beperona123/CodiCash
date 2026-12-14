@@ -1,17 +1,10 @@
-import {
-  parse,
-  subWeeks,
-  startOfMonth,
-  startOfYear,
-  isWithinInterval,
-  subMonths,
-} from "date-fns";
+import { parse, subWeeks, startOfMonth, startOfYear, isWithinInterval, subMonths } from "date-fns";
 import { Expense, TimeRange } from "../types/types";
 
 // filtro por periodo
 export const filterExpensesByTime = (
   expenses: Expense[] | undefined,
-  filter: TimeRange
+  filter: TimeRange,
 ): Expense[] => {
   // verifica se expenses é um array ou undefined
   if (!expenses || !Array.isArray(expenses)) {
@@ -56,10 +49,7 @@ export const filterExpensesByTime = (
 };
 
 // Função para dados do gráfico de crescimento
-export const getExpensesGrowthData = (
-  expenses: Expense[],
-  timeFilter: TimeRange
-) => {
+export const getExpensesGrowthData = (expenses: Expense[], timeFilter: TimeRange) => {
   const filteredExpenses = filterExpensesByTime(expenses, timeFilter);
 
   // Agrupar por mês
@@ -112,17 +102,13 @@ export const getExpensesGrowthData = (
           "Dez",
         ].indexOf(m); // Funcao para pegar o index do mes
       return (
-        parseInt(aYear) - parseInt(bYear) ||
-        monthIndex(aMonth) - monthIndex(bMonth) // Se os anos forem iguais, compara os meses
+        parseInt(aYear) - parseInt(bYear) || monthIndex(aMonth) - monthIndex(bMonth) // Se os anos forem iguais, compara os meses
       );
     });
 };
 
 // Funcao para dados do grafico de tipos de despesas
-export const getExpensesTypesData = (
-  expenses: Expense[],
-  timeFilter: TimeRange
-) => {
+export const getExpensesTypesData = (expenses: Expense[], timeFilter: TimeRange) => {
   const filteredExpenses = filterExpensesByTime(expenses, timeFilter);
 
   // Somar totais por categoria
@@ -135,7 +121,7 @@ export const getExpensesTypesData = (
       }
       return acc;
     },
-    { fixas: 0, variaveis: 0 }
+    { fixas: 0, variaveis: 0 },
   );
 
   // Retornar um array com um único objeto

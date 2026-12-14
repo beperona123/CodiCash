@@ -54,5 +54,5 @@ export type Sale = {
   total_value: number;
   created_at: Date;
   updated_at: Date;
-  created_by: String;
+  created_by: string;
 };

@@ -11,10 +11,7 @@ interface TimeRangeSelectProps {
   onTimeRangeChange: (timeRange: TimeRange) => void;
 }
 
-export const TimeRangeSelect = ({
-  selectedTimeRange,
-  onTimeRangeChange,
-}: TimeRangeSelectProps) => {
+export const TimeRangeSelect = ({ selectedTimeRange, onTimeRangeChange }: TimeRangeSelectProps) => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [dateRange, setDateRange] = useState({
     startDate: new Date(),
@@ -69,7 +66,7 @@ export const TimeRangeSelect = ({
             ranges={[dateRange]}
             className="date-range"
             dateDisplayFormat="dd/MM/yyyy"
-            
+
             locale={ptBR}
           />
           <div className="flex justify-end space-x-2 mt-2">
