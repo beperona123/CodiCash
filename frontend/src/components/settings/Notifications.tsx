@@ -3,7 +3,7 @@ import { SettingSection } from "./SettingSection";
 import { Bell } from "lucide-react";
 import { ToggleSwitch } from "./ToggleSwitch";
 import { ProfileConfigsType } from "../../types/types";
-import axios from "axios";
+import api from "../../api/axios-client.ts";
 import discordIcon from "../../assets/Discord-Symbol-Blurple.png";
 export const Notifications = ({
   user,
@@ -12,14 +12,19 @@ export const Notifications = ({
   user: ProfileConfigsType;
   isLoading: boolean;
 }) => {
-  if (isLoading || !user) {
-    return <div>Carregando...</div>;
-  }
   const [notifications, setNotifications] = useState({
-    email: user.notification_email_enabled || false,
-    discord: user.notification_discord_enabled || false,
+    email: user?.notification_email_enabled ?? false,
+    discord: user?.notification_discord_enabled ?? false,
   });
-  const [isDiscordConnected, setIsDiscordConnected] = useState<Boolean>(false);
+  const [isDiscordConnected, setIsDiscordConnected] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setNotifications({
+      email: user.notification_email_enabled ?? false,
+      discord: user.notification_discord_enabled ?? false,
+    });
+  }, [user]);
 
   async function linkDiscordAccount() {
     try {
@@ -29,7 +34,7 @@ export const Notifications = ({
         return;
       }
 
-      const response = await axios.get("http://localhost:3000/auth/discord/link", {
+      const response = await api.get("/auth/discord/link", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -54,8 +59,8 @@ export const Notifications = ({
         return;
       }
 
-      const response = await axios.post(
-        "http://localhost:3000/auth/discord/unlink",
+      const response = await api.post(
+        "/auth/discord/unlink",
         {},
         {
           headers: {
@@ -78,8 +83,8 @@ export const Notifications = ({
         return;
       }
 
-      const response = await axios.patch(
-        "http://localhost:3000/users/update_discord_notification",
+      const response = await api.patch(
+        "/users/update_discord_notification",
         {},
         {
           headers: {
@@ -109,14 +114,13 @@ export const Notifications = ({
         return;
       }
 
-      const response = await axios.patch(
-        "http://localhost:3000/users/update_email_notification",
+      const response = await api.patch(
+        "/users/update_email_notification",
         {},
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-          withCredentials: true,
         },
       );
 
@@ -141,11 +145,10 @@ export const Notifications = ({
         return;
       }
 
-      const response = await axios.get("http://localhost:3000/auth/get_discord_linked", {
+      const response = await api.get("/auth/get_discord_linked", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-        withCredentials: true,
       });
 
       const isLinked = response.data?.isDiscordLinked;
@@ -166,8 +169,14 @@ export const Notifications = ({
   }
 
   useEffect(() => {
-    updateDiscordLinkState();
-  }, []);
+    if (!isLoading && user) {
+      updateDiscordLinkState();
+    }
+  }, [isLoading, user]);
+
+  if (isLoading || !user) {
+    return <div>Carregando...</div>;
+  }
 
   return (
     <SettingSection icon={Bell} title="Notificações">

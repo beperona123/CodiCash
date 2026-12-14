@@ -1,6 +1,6 @@
 import signinImg from "../assets/Hero.png";
 import codicash from "../assets/Logo Codi Cash.svg";
-import { ForgotPasswordForm } from "../components/forgot password/FormForgotPassword";
+import { ForgotPasswordForm } from "../components/forgot-password/FormForgotPassword";
 
 export function ForgotPassword() {
   return (

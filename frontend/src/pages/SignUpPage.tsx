@@ -1,4 +1,4 @@
-import { SignUpForm } from "@/components/sign up/FormSignUp";
+import { SignUpForm } from "@/components/sign-up/FormSignUp";
 import signinImg from "../assets/Hero.png";
 import codicash from "../assets/Logo Codi Cash.svg";
 

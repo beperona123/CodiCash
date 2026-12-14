@@ -43,7 +43,7 @@ const validationSchema = Yup.object().shape({
   email: Yup.string().email("E-mail inválido").optional(),
 });
 export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoading: boolean }) => {
-  const [isEnabledProfileInput, setIsEnabledProfileInput] = useState<Boolean>(false);
+  const [isEnabledProfileInput, setIsEnabledProfileInput] = useState<boolean>(false);
   function enableProfileInput() {
     setIsEnabledProfileInput(true);
   }
@@ -82,11 +82,7 @@ export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoadi
       const config = {
         headers: { Authorization: `Bearer ${token}` },
       };
-      const response = await api.patch(
-        "http://localhost:3000/users/update_profile",
-        payload,
-        config,
-      );
+      const response = await api.patch("/users/update_profile", payload, config);
       console.log(response.data);
       if (response.data && response.status === 200) {
         toast.success("Dados atualizados com sucesso!", { theme: "dark" });

@@ -19,7 +19,7 @@ export function PublicRoute({ children }: PublicRouteProps) {
       }
 
       try {
-        const res = await api.get("http://localhost:3000/users/read_profile", {
+        const res = await api.get("/users/read_profile", {
           headers: {
             Authorization: `Bearer ${token}`,
           },

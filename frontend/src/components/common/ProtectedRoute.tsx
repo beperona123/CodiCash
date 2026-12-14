@@ -18,7 +18,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       }
 
       try {
-        const response = await api.get("http://localhost:3000/users/read_profile", {
+        const response = await api.get("/users/read_profile", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -30,7 +30,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
         } else if (response.status === 401) {
           // tenta refresh automático
           const refreshResponse = await api.post(
-            "http://localhost:3000/refresh",
+            "/refresh",
             {},
             {
               withCredentials: true, // refresh token está no cookie

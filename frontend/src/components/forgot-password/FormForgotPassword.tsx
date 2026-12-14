@@ -5,7 +5,7 @@ import api from "../../api/axios-client.ts";
 import { useNavigate, Link } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import axios from "axios";
+import { isAxiosError } from "axios";
 
 const validationSchema = Yup.object().shape({
   email: Yup.string().email("E-mail inválido").required("O email é obrigatório"),
@@ -16,7 +16,7 @@ export const ForgotPasswordForm = () => {
 
   const handleSubmitEmail = async (values: { email: string }) => {
     try {
-      const response = await api.post("http://localhost:3000/auth/verify_email", {
+      const response = await api.post("/auth/verify_email", {
         email: values.email,
       });
       console.log(response);
@@ -31,8 +31,8 @@ export const ForgotPasswordForm = () => {
       } else {
         toast.error(response.data.message, { theme: "dark" });
       }
-    } catch (error: any) {
-      if (axios.isAxiosError(error) && error.response) {
+    } catch (error: unknown) {
+      if (isAxiosError(error) && error.response) {
         const message = error.response.data?.message || "Erro desconhecido ao verificar email";
         toast.error(message, { theme: "dark" });
       } else {

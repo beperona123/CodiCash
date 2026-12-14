@@ -49,14 +49,10 @@ export function OverviewPage() {
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
       // Converte timeRange para from/to
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
+      const { from, to } = convertTimeRangeToParams(tr);
 
-      ({ from, to } = convertTimeRangeToParams(tr));
-
-      const response = await api.get("http://localhost:3000/overview/get_kpis", {
+      const response = await api.get("/overview/get_kpis", {
         headers,
         withCredentials: true,
         params: {
@@ -79,13 +75,10 @@ export function OverviewPage() {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
-      ({ from, to } = convertTimeRangeToParams(tr));
+      const { from, to } = convertTimeRangeToParams(tr);
 
-      const response = await api.get("http://localhost:3000/overview/get_charts", {
+      const response = await api.get("/overview/get_charts", {
         headers,
         withCredentials: true,
         params: {

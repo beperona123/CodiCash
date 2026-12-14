@@ -85,7 +85,7 @@ export default function ExpensesModal({ title, open, onClose, onSave, expense }:
       "Content-Type": "application/json",
     };
     if (token) headers["Authorization"] = `Bearer ${token}`;
-    const response = await api.put(`http://localhost:3000/expenses/${expense.id}`, values, {
+    const response = await api.put(`/expenses/${expense.id}`, values, {
       headers,
     });
     if (!response.data) console.log("Sem resposta na hora de atualizar uma despesa!");
@@ -98,11 +98,9 @@ export default function ExpensesModal({ title, open, onClose, onSave, expense }:
     };
     if (token) headers["Authorization"] = `Bearer ${token}`;
 
-    const response = await api.post(
-      "http://localhost:3000/expenses/create_expense",
-      values,
+    const response = await api.post("/expenses/create_expense", values, {
       headers,
-    );
+    });
     if (!response.data) console.log("Sem resposta ao criar uma despesa!");
   }
   return (

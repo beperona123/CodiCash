@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Edit, Search, Trash2, ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { ConfirmDeleteModal } from "../common/ConfirmDeleteModal";
 import { Sales } from "@/types/types";
-import { SaleDetailsModal } from "./SaleDatailsModal";
+import { SaleDetailsModal } from "./SaleDetailsModal";
 import { SalesTableProps } from "@/types/types";
 
 export const SalesTable = ({

@@ -64,10 +64,9 @@ export const Sidebar = () => {
   const sendRequestToLogout = async () => {
     try {
       const res = await api.post(
-        "http://localhost:3000/logout",
+        "/logout",
         {},
         {
-          method: "POST",
           withCredentials: true,
         },
       );
@@ -99,8 +98,8 @@ export const Sidebar = () => {
       ? "w-screen"
       : "w-20"
     : isSidebarOpen
-    ? "w-64"
-    : "w-20";
+      ? "w-64"
+      : "w-20";
 
   return (
     <motion.div

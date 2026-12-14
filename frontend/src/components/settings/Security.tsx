@@ -1,7 +1,6 @@
 import { SettingSection } from "./SettingSection";
 import { ToggleSwitch } from "./ToggleSwitch";
-import { useState } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
 import { ProfileConfigsType } from "../../types/types";
 import * as Yup from "yup";
 import { toast } from "react-toastify";
@@ -24,12 +23,19 @@ const previousPasswordSchema = Yup.object().shape({
 });
 
 export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoading: boolean }) => {
+  const [twoFactor, setTwoFactor] = useState(user?.two_factor_enabled ?? false);
+  const [step, setStep] = useState(0);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (user) {
+      setTwoFactor(user.two_factor_enabled ?? false);
+    }
+  }, [user]);
+
   if (isLoading || !user) {
     return <div>Carregando...</div>;
   }
-  const [twoFactor, setTwoFactor] = useState(user.two_factor_enabled);
-  const [step, setStep] = useState(0);
-  const [showPassword, setShowPassword] = useState<Boolean>(false);
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -100,8 +106,8 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
         return;
       }
       console.log("Token:", token);
-      const response = await axios.patch(
-        "http://localhost:3000/users/update_two_factor_auth",
+      const response = await api.patch(
+        "/users/update_two_factor_auth",
         {},
         {
           headers: {

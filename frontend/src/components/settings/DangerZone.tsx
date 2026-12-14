@@ -15,7 +15,7 @@ export const DangerZone = () => {
         "Content-Type": "application/json",
       };
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const response = await api.delete("http://localhost:3000/users/delete_current_user", {
+      const response = await api.delete("/users/delete_current_user", {
         headers,
         withCredentials: true,
       });
