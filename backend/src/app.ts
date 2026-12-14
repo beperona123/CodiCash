@@ -5,7 +5,7 @@ import cookie from "@fastify/cookie";
 import fastifyOauth2 from "@fastify/oauth2";
 import { randomUUID } from "crypto";
 import { ENV } from "./config/env";
-import { swaggerConfi } from "./config/swagger";
+import { swaggerConfig } from "./config/swagger";
 import { createUserRoute } from "./routes/users/create-user-route";
 import { deleteUserRoute } from "./routes/users/delete-current-user-route";
 import { authLoginRoute } from "./routes/auth/auth-login-route";
@@ -50,10 +50,10 @@ import type { FastifyInstance } from "fastify";
 export async function createApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: true });
 
-  await swaggerConfi(app);
+  await swaggerConfig(app);
 
   app.register(cors, {
-    origin: ["http://localhost:5173", "http://192.168.2.102:5173"],
+    origin: ENV.CORS_ORIGIN,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
@@ -68,14 +68,14 @@ export async function createApp(): Promise<FastifyInstance> {
     name: "discordOAuth2", // nome para referenciar depois
     credentials: {
       client: {
-        id: process.env.DISCORD_CLIENT_ID!,
-        secret: process.env.DISCORD_CLIENT_SECRET!,
+        id: ENV.DISCORD_CLIENT_ID,
+        secret: ENV.DISCORD_CLIENT_SECRET,
       }, // usar a configuração pronta para Discord
       auth: fastifyOauth2.DISCORD_CONFIGURATION,
     },
     startRedirectPath: "/auth/discord/redirect-automatico",
     scope: ["identify", "email", "guilds.join"],
-    callbackUri: "http://localhost:3000/auth/discord/callback",
+    callbackUri: ENV.DISCORD_REDIRECT_URI,
     generateStateFunction: async function (request: any) {
       return randomUUID();
     },

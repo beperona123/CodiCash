@@ -1,3 +1,5 @@
+import { ENV } from "../../config/env";
+
 // Discord Embed JSON Structure
 // types.ts (ou onde suas interfaces estão definidas)
 type BalanceStats = {
@@ -60,7 +62,7 @@ export function generateOverviewDiscordNotificationEmbed(
       },
       {
         name: "\u200b", // Campo vazio para quebrar a linha/layout
-        value: "🔗 **[Acesse o Painel para Mais Detalhes]**(https://codicash.com/login)",
+        value: `🔗 **[Acesse o Painel para Mais Detalhes]**(${ENV.FRONTEND_URL}/login)`,
         inline: true,
       },
     ],
