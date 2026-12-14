@@ -14,8 +14,11 @@
     "prisma:generate": "npx prisma generate",
     "prisma:studio": "dotenv -e .env.local -- npx prisma studio",
     "prepare": "husky || true",
-    "lint": "eslint --fix \"src/**/*.{ts,js}\"",
-    "format": "prettier --write \"src/**/*.{ts,js,json}\""
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"src/**/*.ts\"",
+    "lint:fix": "eslint --fix \"src/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.{ts,js,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,js,json}\""
   },
   "lint-staged": {
     "src/**/*.{ts,js}": [

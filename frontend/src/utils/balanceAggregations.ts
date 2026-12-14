@@ -11,28 +11,17 @@ interface BalanceData {
 export const getBalanceData = (
   sales: Sales[] | undefined,
   expenses: Expense[] | undefined,
-  timeRange: TimeRange
+  timeRange: TimeRange,
 ): BalanceData[] => {
-  if (
-    !sales ||
-    !Array.isArray(sales) ||
-    !expenses ||
-    !Array.isArray(expenses)
-  ) {
+  if (!sales || !Array.isArray(sales) || !expenses || !Array.isArray(expenses)) {
     return [{ receitas: 0, despesas: 0 }];
   }
 
   const filteredSales = filterSalesByTime(sales, timeRange);
   const filteredExpenses = filterExpensesByTime(expenses, timeRange);
 
-  const totalSales = filteredSales.reduce(
-    (acc, sale) => acc + sale.total_value,
-    0
-  );
-  const totalExpenses = filteredExpenses.reduce(
-    (acc, expense) => acc + expense.value,
-    0
-  );
+  const totalSales = filteredSales.reduce((acc, sale) => acc + sale.total_value, 0);
+  const totalExpenses = filteredExpenses.reduce((acc, expense) => acc + expense.value, 0);
 
   const totals = {
     receitas: totalSales,
@@ -45,14 +34,9 @@ export const getBalanceData = (
 export const getBalanceDataGrowth = (
   sales: Sales[] | undefined,
   expenses: Expense[] | undefined,
-  timeRange: TimeRange
+  timeRange: TimeRange,
 ) => {
-  if (
-    !sales ||
-    !Array.isArray(sales) ||
-    !expenses ||
-    !Array.isArray(expenses)
-  ) {
+  if (!sales || !Array.isArray(sales) || !expenses || !Array.isArray(expenses)) {
     return [];
   }
 
@@ -64,21 +48,16 @@ export const getBalanceDataGrowth = (
 
   filteredSales.forEach((sale) => {
     const date = new Date(sale.created_at);
-    const monthYear = `${date.getFullYear()}-${String(
-      date.getMonth() + 1
-    ).padStart(2, "0")}`;
+    const monthYear = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     monthlySales[monthYear] = (monthlySales[monthYear] || 0) + sale.total_value;
   });
 
   filteredExpenses.forEach((expense) => {
     const date = parse(expense.date, "yyyy-MM-dd", new Date());
-    const monthYear = `${date.getFullYear()}-${String(
-      date.getMonth() + 1
-    ).padStart(2, "0")}`;
-    monthlyExpenses[monthYear] =
-      (monthlyExpenses[monthYear] || 0) + expense.value;
+    const monthYear = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    monthlyExpenses[monthYear] = (monthlyExpenses[monthYear] || 0) + expense.value;
   });
-  
+
   const monthNames = [
     "Jan",
     "Fev",
@@ -111,9 +90,6 @@ export const getBalanceDataGrowth = (
     const [aMonth, aYear] = a.month.split(" ");
     const [bMonth, bYear] = b.month.split(" ");
     const monthIndex = (m: string) => monthNames.indexOf(m);
-    return (
-      parseInt(aYear) - parseInt(bYear) ||
-      monthIndex(aMonth) - monthIndex(bMonth)
-    );
+    return parseInt(aYear) - parseInt(bYear) || monthIndex(aMonth) - monthIndex(bMonth);
   });
 };

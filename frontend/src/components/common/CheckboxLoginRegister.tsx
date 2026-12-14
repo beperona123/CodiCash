@@ -14,11 +14,7 @@ export const CheckboxLoginRegister = ({ titleChecked }: CheckBoxProps) => {
   return (
     <div>
       <label className="flex items-center text-sm gap-2">
-        <input
-          type="checkbox"
-          checked={isChecked}
-          onChange={handleCheckboxChange}
-        />
+        <input type="checkbox" checked={isChecked} onChange={handleCheckboxChange} />
         {titleChecked}
       </label>
     </div>
