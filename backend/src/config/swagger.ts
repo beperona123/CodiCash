@@ -1,8 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import fastifySwagger from "@fastify/swagger";
 import fastifySwaggerUi from "@fastify/swagger-ui";
+import { ENV } from "./env";
 
-export async function swaggerConfi(app: FastifyInstance) {
+export async function swaggerConfig(app: FastifyInstance) {
   // Registro do Swagger (documentação da API)
 
   await app.register(fastifySwagger, {
@@ -12,7 +13,12 @@ export async function swaggerConfi(app: FastifyInstance) {
         description: "Documentação da API do projeto Codi Cash",
         version: "1.0.0",
       },
-      servers: [{ url: "http://localhost:3000", description: "Servidor local" }],
+      servers: [
+        {
+          url: ENV.API_URL,
+          description: ENV.NODE_ENV === "production" ? "Servidor de produção" : "Servidor local",
+        },
+      ],
       components: {
         securitySchemes: {
           bearerAuth: {

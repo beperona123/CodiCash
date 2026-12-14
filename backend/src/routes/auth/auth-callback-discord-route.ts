@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 
 import { AppError } from "../../utils/app-error";
+import { ENV } from "../../config/env";
 import { getDiscordUserFunction } from "../../functions/users/get-discord-user-function";
 import { updateDiscordUserInfos } from "../../functions/users/update-discord-user-infos-function";
 import { getUserIdFromAuthStateFunction } from "../../functions/auth/get-userId-from-auth-state-function";
@@ -56,7 +57,7 @@ const AuthCallbackDiscordRouteSchema = {
     // mas a documentação deve refletir a ação.
     302: {
       description:
-        "Redirecionamento para a tela de configurações do cliente (http://localhost:5173/settings) em caso de sucesso ou cancelamento.",
+        "Redirecionamento para a tela de configurações do cliente (`${FRONTEND_URL}/settings`) em caso de sucesso ou cancelamento.",
       type: "null", // O Fastify-Swagger pode aceitar 'null' ou um schema vazio para redirecionamentos.
     }, // O único erro que retorna um payload JSON é o AppError no bloco catch (500)
     500: {
@@ -79,7 +80,7 @@ export async function AuthCallbackDiscordRoute(app: FastifyInstance) {
         app.log.warn(`Vínculo do Discord cancelado pelo usuário. Erro: ${query.error}`);
 
         // Se o usuário cancelou, redirecione-o de volta para a tela de settings (Front)
-        return reply.status(302).redirect("http://localhost:5173/settings");
+        return reply.status(302).redirect(`${ENV.FRONTEND_URL}/settings`);
       }
 
       try {
@@ -101,8 +102,8 @@ export async function AuthCallbackDiscordRoute(app: FastifyInstance) {
           discriminator: discordUser.discriminator,
         });
 
-        const guildId = process.env.DISCORD_TARGET_GUILD_ID!;
-        const botToken = process.env.DISCORD_BOT_TOKEN!;
+        const guildId = ENV.DISCORD_TARGET_GUILD_ID;
+        const botToken = ENV.DISCORD_BOT_TOKEN;
         try {
           await axios.put(
             `https://discord.com/api/guilds/${guildId}/members/${discordUser.id}`,
@@ -125,7 +126,7 @@ export async function AuthCallbackDiscordRoute(app: FastifyInstance) {
           );
           // Não impede o vínculo; apenas registra erro
         }
-        reply.redirect("http://localhost:5173/settings");
+        return reply.redirect(`${ENV.FRONTEND_URL}/settings`);
       } catch (error: any) {
         console.log(error);
         throw new AppError("Erro ao redirecionar para vincular discord", 500);

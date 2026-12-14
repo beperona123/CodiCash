@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const normalizeUrl = (url: string): string => url.replace(/\/+$/, "");
+
+const httpUrlSchema = (fieldName: string) =>
+  z.string().trim().url(`${fieldName} deve ser uma URL válida`).transform(normalizeUrl);
+
 export const envSchema = z.object({
   // --------------------------
   // CORE
@@ -23,6 +28,28 @@ export const envSchema = z.object({
     .pipe(z.enum(["development", "production", "test"])),
 
   // --------------------------
+  // URLS & CORS
+  // --------------------------
+  API_URL: httpUrlSchema("API_URL").default("http://localhost:3000"),
+
+  FRONTEND_URL: httpUrlSchema("FRONTEND_URL").default("http://localhost:5173"),
+
+  CORS_ORIGIN: z
+    .string()
+    .default("http://localhost:5173")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((origin) => normalizeUrl(origin.trim()))
+        .filter(Boolean),
+    )
+    .pipe(
+      z
+        .array(z.string().url("CORS_ORIGIN deve conter apenas URLs válidas"))
+        .min(1, "CORS_ORIGIN deve informar pelo menos uma origem válida"),
+    ),
+
+  // --------------------------
   // JWT CONFIG
   // --------------------------
   JWT_SECRET: z.string().min(16, "JWT_SECRET deve ter no mínimo 16 caracteres"),
@@ -31,9 +58,7 @@ export const envSchema = z.object({
     .string()
     .regex(/^\d+[smhd]$/, "JWT_EXPIRES_IN deve seguir o formato: '15m', '1h', '7d' etc."),
 
-  JWT_REFRESH_SECRET: z
-    .string()
-    .min(16, "JWT_REFRESH_SECRET deve ter no mínimo 16 caracteres"),
+  JWT_REFRESH_SECRET: z.string().min(16, "JWT_REFRESH_SECRET deve ter no mínimo 16 caracteres"),
 
   JWT_REFRESH_EXPIRES_IN: z
     .string()
