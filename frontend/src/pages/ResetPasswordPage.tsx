@@ -1,6 +1,6 @@
 import signinImg from "../assets/Hero.png";
 import codicash from "../assets/Logo Codi Cash.svg";
-import { ResetPasswordForm } from "../components/reset password/FormResetPassword";
+import { ResetPasswordForm } from "../components/reset-password/FormResetPassword";
 
 export function ResetPassword() {
   return (

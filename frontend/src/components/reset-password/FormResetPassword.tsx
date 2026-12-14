@@ -6,7 +6,7 @@ import api from "../../api/axios-client.ts";
 import { useNavigate, Link } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import axios from "axios";
+import { isAxiosError } from "axios";
 
 const validationSchema = Yup.object().shape({
   code: Yup.string().min(6, "O código deve ter 6 dígitos").max(6),
@@ -34,7 +34,7 @@ export const ResetPasswordForm = () => {
     try {
       const tempToken = localStorage.getItem("tempToken");
       const response = await api.post(
-        "http://localhost:3000/users/reset_password",
+        "/users/reset_password",
         {
           code: values.code,
           password: values.password,
@@ -54,11 +54,11 @@ export const ResetPasswordForm = () => {
             navigate("/signin");
           },
         });
-      } else if (response.status === 200) {
+      } else {
         toast.error("Código inválido!", { theme: "dark" });
       }
-    } catch (error: any) {
-      if (axios.isAxiosError(error) && error.response) {
+    } catch (error: unknown) {
+      if (isAxiosError(error) && error.response) {
         const message = error.response.data?.message || "Erro desconhecido ao verificar código";
         toast.error(message, { theme: "dark" });
       } else {

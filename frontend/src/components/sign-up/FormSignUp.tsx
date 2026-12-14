@@ -3,6 +3,8 @@ import * as Yup from "yup";
 import { Eye, EyeClosed, User, Lock, Mail, Phone } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
+import api from "../../api/axios-client.ts";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -48,15 +50,8 @@ export const SignUpForm = () => {
       // envia telefone sem formatação (apenas dígitos)
       const payload = { ...values, telephone: unformatPhone(values.telephone) };
 
-      const response = await fetch("http://localhost:3000/users/create_user", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-      console.log(response);
-      if (response.ok) {
+      const response = await api.post("/users/create_user", payload);
+      if (response.status >= 200 && response.status < 300) {
         toast.success("Conta criada com sucesso!", { theme: "dark" });
         setTimeout(() => {
           navigate("/signin");
@@ -64,8 +59,13 @@ export const SignUpForm = () => {
       } else {
         toast.error("Erro ao criar conta!", { theme: "dark" });
       }
-    } catch (error) {
-      console.log(error);
+    } catch (error: unknown) {
+      if (isAxiosError<{ message?: string }>(error) && error.response) {
+        toast.error(error.response.data?.message || "Erro ao criar conta!", { theme: "dark" });
+      } else {
+        toast.error("Erro de conexão com o servidor!", { theme: "dark" });
+      }
+      console.error(error);
     }
   };
 

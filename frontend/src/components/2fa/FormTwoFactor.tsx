@@ -5,7 +5,7 @@ import api from "../../api/axios-client.ts";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import axios from "axios";
+import { isAxiosError } from "axios";
 const validationSchema = Yup.object().shape({
   code: Yup.string().min(6, "O código deve ter 6 dígitos").max(6),
 });
@@ -18,7 +18,7 @@ export const TwoFactorForm = () => {
   const handleSubmitSignup = async (values: { code: string }) => {
     try {
       const response = await api.post(
-        "http://localhost:3000/2fa/verify",
+        "/2fa/verify",
         {
           code: values.code,
         },
@@ -41,8 +41,8 @@ export const TwoFactorForm = () => {
       } else {
         toast.error("Erro ao logar com verificação em dois fatores!", { theme: "dark" });
       }
-    } catch (error: any) {
-      if (axios.isAxiosError(error) && error.response) {
+    } catch (error: unknown) {
+      if (isAxiosError(error) && error.response) {
         const message = error.response.data?.message || "Erro desconhecido ao verificar código";
         toast.error(message, { theme: "dark" });
       } else {
@@ -55,7 +55,7 @@ export const TwoFactorForm = () => {
   async function resendCode() {
     try {
       const response = await api.post(
-        "http://localhost:3000/2fa/resend_two_factor",
+        "/2fa/resend_two_factor",
         {},
         {
           headers: {
@@ -69,15 +69,15 @@ export const TwoFactorForm = () => {
       } else {
         toast.error("Erro ao reenviar código!", { theme: "dark" });
       }
-    } catch (error: any) {
-      if (error.response?.data?.code === "TEMP_TOKEN_EXPIRED") {
+    } catch (error: unknown) {
+      if (isAxiosError(error) && error.response?.data?.code === "TEMP_TOKEN_EXPIRED") {
         toast.error("Seu código expirou. Faça login novamente.");
         localStorage.removeItem("tempToken");
-        await setTimeout(() => {
+        setTimeout(() => {
           navigate("/login");
         }, 2000);
       }
-      if (axios.isAxiosError(error) && error.response) {
+      if (isAxiosError(error) && error.response) {
         const message = error.response.data?.message || "Erro desconhecido ao reenviar código";
         toast.error(message, { theme: "dark" });
       } else {

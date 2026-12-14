@@ -67,7 +67,7 @@ export function ExpensesPage() {
         "Content-Type": "application/json",
       };
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const response = await api.delete(`http://localhost:3000/expenses/${id}`, {
+      const response = await api.delete(`/expenses/${id}`, {
         headers,
         withCredentials: true,
       });
@@ -106,11 +106,8 @@ export function ExpensesPage() {
       if (token) headers["Authorization"] = `Bearer ${token}`;
       console.log("Carregando despesas filtradas...");
       console.log("Queries:", params);
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
-      ({ from, to } = convertTimeRangeToParams(tr));
+      const { from, to } = convertTimeRangeToParams(tr);
 
       const queryParams: Record<string, string | number | undefined> = {
         from,
@@ -130,7 +127,7 @@ export function ExpensesPage() {
         queryParams.search = params.search;
       }
 
-      const response = await api.get("http://localhost:3000/expenses/read_filtered_expenses", {
+      const response = await api.get("/expenses/read_filtered_expenses", {
         headers,
         withCredentials: true,
         params: queryParams,
@@ -168,13 +165,10 @@ export function ExpensesPage() {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
-      ({ from, to } = convertTimeRangeToParams(tr));
+      const { from, to } = convertTimeRangeToParams(tr);
 
-      const response = await api.get("http://localhost:3000/expenses/get_charts", {
+      const response = await api.get("/expenses/get_charts", {
         headers,
         withCredentials: true,
         params: {
@@ -201,14 +195,10 @@ export function ExpensesPage() {
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
       // Converte timeRange para from/to
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
+      const { from, to } = convertTimeRangeToParams(tr);
 
-      ({ from, to } = convertTimeRangeToParams(tr));
-
-      const response = await api.get("http://localhost:3000/expenses/get_kpis", {
+      const response = await api.get("/expenses/get_kpis", {
         headers,
         withCredentials: true,
         params: {

@@ -24,8 +24,7 @@ export function SettingsPage() {
         };
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        // Ajuste a URL abaixo conforme seu backend (ex: http://localhost:5000/users/read_profile)
-        const res = await api.get("http://localhost:3000/users/read_profile", {
+        const res = await api.get("/users/read_profile", {
           headers,
           withCredentials: true,
         });

@@ -91,14 +91,14 @@ export default function Modal({ title, open, onClose, onSave, sale }: ModalProps
         if (sale) {
           console.log("Atualizar venda");
           // --- EDITAR VENDA ---
-          const response = await api.put(`http://localhost:3000/sales/${sale.id}`, values, {
+          const response = await api.put(`/sales/${sale.id}`, values, {
             headers,
           });
           if (!response.data) console.log("Sem resposta na hora de atualizar uma venda!");
         } else {
           console.log("Nova venda");
           // --- CRIAR VENDA ---
-          const response = await api.post("http://localhost:3000/sales/create_sale", values, {
+          const response = await api.post("/sales/create_sale", values, {
             headers,
           });
           if (!response.data) console.log("Sem resposta na hora de criar uma venda!");

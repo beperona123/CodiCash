@@ -25,7 +25,7 @@ export const LoginForm = () => {
   const handleSubmitLogin = async (values: { email: string; password: string }) => {
     try {
       const response = await api.post(
-        "http://localhost:3000/login",
+        "/login",
         {
           email: values.email,
           password: values.password,

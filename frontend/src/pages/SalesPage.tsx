@@ -61,14 +61,10 @@ export function SalesPage() {
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
       // Converte timeRange para from/to
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
+      const { from, to } = convertTimeRangeToParams(tr);
 
-      ({ from, to } = convertTimeRangeToParams(tr));
-
-      const response = await api.get("http://localhost:3000/sales/get_kpis", {
+      const response = await api.get("/sales/get_kpis", {
         headers,
         withCredentials: true,
         params: {
@@ -94,13 +90,10 @@ export function SalesPage() {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
-      ({ from, to } = convertTimeRangeToParams(tr));
+      const { from, to } = convertTimeRangeToParams(tr);
 
-      const response = await api.get("http://localhost:3000/sales/get_charts", {
+      const response = await api.get("/sales/get_charts", {
         headers,
         withCredentials: true,
         params: {
@@ -126,13 +119,10 @@ export function SalesPage() {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
-      ({ from, to } = convertTimeRangeToParams(tr));
+      const { from, to } = convertTimeRangeToParams(tr);
 
-      const response = await api.get("http://localhost:3000/sales/read_filtered_sales", {
+      const response = await api.get("/sales/read_filtered_sales", {
         headers,
         withCredentials: true,
         params: {
@@ -184,11 +174,8 @@ export function SalesPage() {
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
       // Converte timeRange para from/to
-      let from: string | undefined;
-      let to: string | undefined;
-
       const tr = params?.timeRange;
-      ({ from, to } = convertTimeRangeToParams(tr));
+      const { from, to } = convertTimeRangeToParams(tr);
 
       const queryParams: Record<string, string | number | undefined> = {
         from,
@@ -205,7 +192,7 @@ export function SalesPage() {
         queryParams.search = params.search;
       }
 
-      const response = await api.get("http://localhost:3000/sales/read_filtered_sales", {
+      const response = await api.get("/sales/read_filtered_sales", {
         headers,
         withCredentials: true,
         params: queryParams,
@@ -262,7 +249,7 @@ export function SalesPage() {
         "Content-Type": "application/json",
       };
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const response = await api.delete(`http://localhost:3000/sales/${id}`, {
+      const response = await api.delete(`/sales/${id}`, {
         headers,
         withCredentials: true,
       });
@@ -272,7 +259,9 @@ export function SalesPage() {
       await loadDateFilteredSales({ timeRange });
       await loadKPIs();
       await loadSalesCharts({ timeRange });
-    } catch (error: any) {}
+    } catch (error: unknown) {
+      console.error("Erro ao deletar venda:", error);
+    }
   };
 
   return (
