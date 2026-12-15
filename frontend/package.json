@@ -1,7 +1,10 @@
 {
-  "name": "admin-dashboard",
+  "name": "codicash-frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Interface web do CodiCash — dashboard financeiro em React, TypeScript, Vite e TailwindCSS",
+  "author": "Bernardo Gará Perona",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
