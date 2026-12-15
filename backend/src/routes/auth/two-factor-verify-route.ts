@@ -4,6 +4,7 @@ import { z } from "zod";
 import bcrypt from "bcrypt";
 import type { Payload } from "../../types/auth/refresh-token-types.ts";
 import { verify2faCodeFunction } from "../../functions/auth/verify-2fa-code-function";
+import { ENV } from "../../config/env";
 import { generateTokens } from "../../utils/tokens-service";
 
 const twoFactorVerifyBodyDoc = {
@@ -168,8 +169,8 @@ export async function twoFactorVerifyRoute(app: FastifyInstance) {
 
         reply.setCookie("refreshToken", tokens.refreshToken, {
           httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
+          secure: ENV.NODE_ENV === "production",
+          sameSite: ENV.COOKIE_SAME_SITE,
           path: "/",
         });
 

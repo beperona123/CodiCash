@@ -5,7 +5,13 @@ import { ENV } from "../config/env";
 
 const { Pool } = pg;
 
-const pool = new Pool({ connectionString: ENV.DATABASE_URL });
+const pool = new Pool({
+  connectionString: ENV.DATABASE_URL,
+  max: 5,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
+});
+
 const adapter = new PrismaPg(pool);
 
 export const prisma = new PrismaClient({

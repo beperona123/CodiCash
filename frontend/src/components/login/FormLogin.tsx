@@ -1,11 +1,12 @@
 import { Formik, Form, Field } from "formik";
 import * as Yup from "yup";
-import { Eye, EyeClosed, User, Lock } from "lucide-react";
+import { Eye, EyeClosed, User, Lock, Sparkles } from "lucide-react";
 import api from "../../api/axios-client.ts";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useDemoStatus } from "../../hooks/useDemoStatus";
 
 const validationSchema = Yup.object().shape({
   email: Yup.string().email("E-mail inválido").required("O email é obrigatório"),
@@ -16,7 +17,9 @@ const validationSchema = Yup.object().shape({
 
 export const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [isDemoLoggingIn, setIsDemoLoggingIn] = useState(false);
   const navigate = useNavigate();
+  const { demoMode, demoCredentials } = useDemoStatus();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -142,15 +145,17 @@ export const LoginForm = () => {
               </div>
             </div>
 
-            <div className="flex justify-end items-center">
-              <button
-                type="button"
-                onClick={() => navigate("/forgotpassword")}
-                className="text-sm cursor-pointer hover:text-gray-400"
-              >
-                Esqueceu a senha?
-              </button>
-            </div>
+            {!demoMode && (
+              <div className="flex justify-end items-center">
+                <button
+                  type="button"
+                  onClick={() => navigate("/forgotpassword")}
+                  className="text-sm cursor-pointer hover:text-gray-400"
+                >
+                  Esqueceu a senha?
+                </button>
+              </div>
+            )}
 
             <button
               type="submit"
@@ -159,15 +164,47 @@ export const LoginForm = () => {
               Entrar
             </button>
 
-            <p>
-              Ainda não possui uma conta?{" "}
-              <span
-                className="text-[#da974e] cursor-pointer underline"
-                onClick={() => navigate("/signup")}
-              >
-                Clique aqui
-              </span>
-            </p>
+            {demoMode && demoCredentials && (
+              <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-100 space-y-2">
+                <div className="flex items-center gap-1.5 font-semibold text-amber-300">
+                  <Sparkles size={14} />
+                  <span>Ambiente de Demonstração</span>
+                </div>
+                <p className="text-gray-300">
+                  E-mail: <code className="text-amber-200">{demoCredentials.email}</code>
+                  <br />
+                  Senha: <code className="text-amber-200">{demoCredentials.password}</code>
+                </p>
+                <button
+                  type="button"
+                  disabled={isDemoLoggingIn}
+                  onClick={async () => {
+                    setIsDemoLoggingIn(true);
+                    await handleSubmitLogin(demoCredentials);
+                    setIsDemoLoggingIn(false);
+                  }}
+                  className="w-full cursor-pointer rounded-md bg-[#da974e] py-2 text-sm font-semibold text-gray-950 transition hover:bg-[#c8863f] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isDemoLoggingIn ? "Entrando na demo..." : "Entrar como Admin Demo (1 clique)"}
+                </button>
+              </div>
+            )}
+
+            {demoMode ? (
+              <p className="text-center text-xs text-gray-400">
+                Cadastro de novas contas e alteração de senha ficam desabilitados na demonstração.
+              </p>
+            ) : (
+              <p>
+                Ainda não possui uma conta?{" "}
+                <span
+                  className="text-[#da974e] cursor-pointer underline"
+                  onClick={() => navigate("/signup")}
+                >
+                  Clique aqui
+                </span>
+              </p>
+            )}
           </Form>
         )}
       </Formik>

@@ -3,6 +3,7 @@ import { AppError } from "../../utils/app-error";
 import { authLoginFunction } from "../../functions/auth/auth-login-function";
 import { z } from "zod";
 import { twoFactorSendFunction } from "../../functions/auth/two-factor-send-function";
+import { ENV } from "../../config/env";
 import { generateTwoFactorTempToken } from "../../utils/tokens-service";
 
 // --- 1. ESQUEMA DO CORPO DA REQUISIÇÃO (BODY) ---
@@ -130,8 +131,8 @@ export async function authLoginRoute(app: FastifyInstance) {
 
       reply.setCookie("refreshToken", result.refreshToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        secure: ENV.NODE_ENV === "production",
+        sameSite: ENV.COOKIE_SAME_SITE,
         maxAge: 24 * 60 * 60,
         path: "/",
       });

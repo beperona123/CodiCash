@@ -7,9 +7,11 @@ import { Security } from "../components/settings/Security";
 import { ProfileConfigsType } from "../types/types";
 import api from "../api/axios-client.ts";
 import { ToastContainer } from "react-toastify";
+import { useDemoStatus } from "../hooks/useDemoStatus";
 export function SettingsPage() {
   const [profileData, setProfileData] = useState<ProfileConfigsType | null>(null);
   const [loadingProfile, setLoadingProfile] = useState<boolean>(true);
+  const { demoMode } = useDemoStatus();
   useEffect(() => {
     const controller = new AbortController();
     async function loadProfile() {
@@ -49,6 +51,14 @@ export function SettingsPage() {
       <Header title="Configurações" showTimeRange={false} />
 
       <main className="max-w-4xl mx-auto py-6 px-4 lg:px-8">
+        {demoMode && (
+          <div className="mb-6 rounded-xl border border-amber-500/40 bg-amber-950/40 p-4 text-sm text-amber-100">
+            <strong>Conta protegida no modo demonstração:</strong> alterações de perfil, senha,
+            2FA, notificações, vínculo com Discord e exclusão de conta ficam bloqueadas para manter
+            o ambiente acessível a todos os visitantes. Use as telas de <strong>Vendas</strong> e{" "}
+            <strong>Despesas</strong> para testar criação, edição e exclusão livremente.
+          </div>
+        )}
         <Profile {...((profileData ?? {}) as any)} isLoading={loadingProfile} />
         <Notifications {...((profileData ?? {}) as any)} isLoading={loadingProfile} />
         <Security {...((profileData ?? {}) as any)} isLoading={loadingProfile} />
