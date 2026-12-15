@@ -205,6 +205,12 @@ export async function readFilteredExpensesRoute(app: FastifyInstance) {
           },
         });
       } catch (error) {
+        if (error instanceof z.ZodError) {
+          return reply.status(400).send({
+            message: "Parâmetros de query inválidos",
+            errors: error.issues,
+          });
+        }
         console.error("Erro ao listar despesas filtradas:", error);
         return reply.status(500).send({ error: "Erro ao listar despesas filtradas" });
       }

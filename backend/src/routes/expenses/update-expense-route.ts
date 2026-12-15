@@ -40,15 +40,24 @@ const updatedExpenseSchemaDoc = {
   type: "object",
   properties: {
     id: { type: "string", format: "uuid" },
-    userId: { type: "string", format: "uuid" },
+    created_by: { type: "string", format: "uuid" },
     due_date: { type: "string", description: "Data de vencimento ou pagamento." },
     description: { type: "string" },
     category: { type: "string", enum: ["fixa", "variavel"] },
     value: { type: "number" },
     status: { type: "string", enum: ["pendente", "pago"] },
-    createdAt: { type: "string", format: "date-time" },
+    created_at: { type: "string", format: "date-time" },
   },
-  required: ["id", "userId", "due_date", "description", "category", "value", "status", "createdAt"],
+  required: [
+    "id",
+    "created_by",
+    "due_date",
+    "description",
+    "category",
+    "value",
+    "status",
+    "created_at",
+  ],
 };
 
 // Esquema de Resposta de Sucesso (200 OK)

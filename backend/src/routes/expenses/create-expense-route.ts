@@ -2,8 +2,6 @@ import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import { AppError } from "../../utils/app-error";
 import { createExpenseFunction } from "../../functions/expenses/create-expense-function";
-import { zhCN } from "zod/locales";
-import { parse, isValid } from "date-fns";
 
 const createExpenseBodyDoc = {
   type: "object",
@@ -40,7 +38,7 @@ const createdExpenseSchemaDoc = {
   type: "object",
   properties: {
     id: { type: "string", format: "uuid" },
-    userId: { type: "string", format: "uuid" },
+    created_by: { type: "string", format: "uuid" },
     due_date: { type: "string", format: "date-time" },
     description: { type: "string" },
     category: { type: "string", enum: ["fixa", "variavel"] },
@@ -50,7 +48,7 @@ const createdExpenseSchemaDoc = {
   },
   required: [
     "id",
-    "userId",
+    "created_by",
     "due_date",
     "description",
     "category",

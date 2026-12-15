@@ -1,0 +1,93 @@
+import { it, expect, beforeAll, afterAll, describe } from "vitest";
+import type { FastifyInstance } from "fastify";
+import supertest from "supertest";
+import { randomUUID } from "crypto";
+import { createApp } from "../../app.ts";
+import { createTestUser } from "../../functions/users/create-test-user-function.ts";
+import { deleteUserFunction } from "../../functions/users/delete-user-function.ts";
+import { prisma } from "../../lib/prisma.ts";
+
+let appInstance: FastifyInstance;
+let requestClient: supertest.Agent;
+let accessToken: string;
+let testUserId: string;
+let expenseId: string;
+
+const INITIAL_PASSWORD = "ExpenseDeletePassword123";
+const MOCKED_USER = {
+  fullName: "Expense Delete User",
+  email: "expense.delete.test@codicash.com",
+  password: INITIAL_PASSWORD,
+};
+
+beforeAll(async () => {
+  appInstance = await createApp();
+  await appInstance.ready();
+  requestClient = supertest(appInstance.server);
+
+  const user = await createTestUser(MOCKED_USER);
+  testUserId = user.id;
+
+  const loginResponse = await requestClient.post("/login").send({
+    email: MOCKED_USER.email,
+    password: INITIAL_PASSWORD,
+  });
+
+  expect(loginResponse.statusCode).toBe(200);
+  accessToken = loginResponse.body.accessToken;
+
+  const expense = await prisma.expense.create({
+    data: {
+      due_date: new Date("2025-05-01T00:00:00.000Z"),
+      description: "Despesa para Deletar",
+      category: "variavel",
+      value: 320,
+      status: "pendente",
+      created_by: testUserId,
+    },
+  });
+  expenseId = expense.id;
+});
+
+afterAll(async () => {
+  await prisma.expense.deleteMany({ where: { created_by: testUserId } });
+  await deleteUserFunction(testUserId);
+  await appInstance.close();
+});
+
+describe("DELETE /expenses/:id - Exclusão de Despesa", () => {
+  it("1. Deve deletar uma despesa existente e removê-la do banco", async () => {
+    const response = await requestClient
+      .delete(`/expenses/${expenseId}`)
+      .set({ authorization: `Bearer ${accessToken}` });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.message).toBe("Despesa deletada com sucesso");
+    expect(response.body.deletedExpense.id).toBe(expenseId);
+
+    const deletedInDb = await prisma.expense.findUnique({ where: { id: expenseId } });
+    expect(deletedInDb).toBeNull();
+  });
+
+  it("2. Deve retornar 404 Not Found ao tentar deletar despesa inexistente", async () => {
+    const response = await requestClient
+      .delete(`/expenses/${randomUUID()}`)
+      .set({ authorization: `Bearer ${accessToken}` });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  it("3. Deve retornar 400 Bad Request para ID em formato inválido", async () => {
+    const response = await requestClient
+      .delete("/expenses/id-invalido")
+      .set({ authorization: `Bearer ${accessToken}` });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("4. Deve retornar 401 Unauthorized sem token de autenticação", async () => {
+    const response = await requestClient.delete(`/expenses/${randomUUID()}`);
+
+    expect(response.statusCode).toBe(401);
+  });
+});
