@@ -18,7 +18,7 @@ export async function updateExpenseFunction({
         id,
       },
     });
-    if (!existingSale) throw new AppError("Despesa não consta no banco de dados.", 401);
+    if (!existingSale) throw new AppError("Despesa não consta no banco de dados.", 404);
     const parsedDueDate = parse(date, "dd/MM/yyyy", new Date());
     const convertedCategory = category.toLowerCase() as unknown as ExpenseCategory;
     const convertedStatus = status.toLowerCase() as unknown as ExpenseStatus;

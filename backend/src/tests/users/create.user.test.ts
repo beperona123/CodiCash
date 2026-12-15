@@ -1,22 +1,9 @@
-import { it, expect, beforeAll, afterAll, describe, vi } from "vitest";
+import { it, expect, beforeAll, afterAll, describe } from "vitest";
 import { prisma } from "../../lib/prisma.ts";
 import supertest from "supertest";
 import { createApp } from "../../app.ts";
 import type { FastifyInstance } from "fastify";
 import { deleteUserFunction } from "../../functions/users/delete-user-function.ts";
-import { beforeEach } from "node:test";
-
-// ----------------------------------------------------
-// CONFIGURAÇÃO DE AMBIENTE E INSTÂNCIA
-// ----------------------------------------------------
-
-// Mock das variáveis de ambiente necessárias para a inicialização Fastify,
-// especialmente aquelas que não são mockadas em outros lugares, mas podem ser
-// usadas em plugins globais (como JWT_SECRET).
-vi.stubEnv("JWT_SECRET", "mock-secret-for-tests");
-vi.stubEnv("JWT_REFRESH_SECRET", "mock-refresh-secret-for-tests");
-vi.stubEnv("JWT_EXPIRES_IN", "1m");
-vi.stubEnv("JWT_REFRESH_EXPIRES_IN", "7d");
 
 let appInstance: FastifyInstance;
 let requestClient: supertest.Agent;

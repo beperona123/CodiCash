@@ -9,7 +9,7 @@ export async function deleteExpenseFunction(expenseId: string) {
     });
 
     if (!existingExpense)
-      throw new AppError("Despesa com id " + expenseId + " não existe no banco de dados");
+      throw new AppError("Despesa com id " + expenseId + " não existe no banco de dados", 404);
 
     return await prisma.expense.delete({
       where: { id: expenseId },
