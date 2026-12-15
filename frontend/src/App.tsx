@@ -14,6 +14,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css"; // Import CSS
 import { ForgotPassword } from "./pages/ForgotPasswordPage";
 import { ResetPassword } from "./pages/ResetPasswordPage.tsx";
+import { DemoBanner } from "./components/common/DemoBanner";
 
 export function App() {
   const location = useLocation();
@@ -46,73 +47,78 @@ export function App() {
         theme="dark"
         style={{ zIndex: 9999, position: "fixed" }}
       />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <OverviewPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/sales"
-          element={
-            <ProtectedRoute>
-              <SalesPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/expenses"
-          element={
-            <ProtectedRoute>
-              <ExpensesPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/settings"
-          element={
-            <ProtectedRoute>
-              <SettingsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/signin"
-          element={
-            <PublicRoute>
-              <Login />
-            </PublicRoute>
-          }
-        />
-        <Route path="/signup" element={<SignUp />} />
-        <Route
-          path="/twofactor"
-          element={
-            <TwoFactorProtectedRoute>
-              <TwoFactorPage />
-            </TwoFactorProtectedRoute>
-          }
-        />
-        <Route
-          path="/forgotpassword"
-          element={
-            <PublicRoute>
-              <ForgotPassword />
-            </PublicRoute>
-          }
-        />
-        <Route
-          path="/resetpassword"
-          element={
-            <TwoFactorProtectedRoute>
-              <ResetPassword />
-            </TwoFactorProtectedRoute>
-          }
-        />
-      </Routes>
+      <div className="flex flex-1 flex-col overflow-hidden">
+        {!showSidebar && <DemoBanner />}
+        <div className="flex flex-1 overflow-hidden">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <OverviewPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/sales"
+              element={
+                <ProtectedRoute>
+                  <SalesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/expenses"
+              element={
+                <ProtectedRoute>
+                  <ExpensesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <SettingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/signin"
+              element={
+                <PublicRoute>
+                  <Login />
+                </PublicRoute>
+              }
+            />
+            <Route path="/signup" element={<SignUp />} />
+            <Route
+              path="/twofactor"
+              element={
+                <TwoFactorProtectedRoute>
+                  <TwoFactorPage />
+                </TwoFactorProtectedRoute>
+              }
+            />
+            <Route
+              path="/forgotpassword"
+              element={
+                <PublicRoute>
+                  <ForgotPassword />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/resetpassword"
+              element={
+                <TwoFactorProtectedRoute>
+                  <ResetPassword />
+                </TwoFactorProtectedRoute>
+              }
+            />
+          </Routes>
+        </div>
+      </div>
     </div>
   );
 }

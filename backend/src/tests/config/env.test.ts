@@ -21,6 +21,51 @@ describe("Environment configuration (env-schema + .env.example)", () => {
     expect(env.CORS_ORIGIN).toEqual(["http://localhost:5173"]);
     expect(env.BOT_REQUIRED_PERMISSIONS_INT).toBe(3073);
     expect(env.DISCORD_BOT_TOKEN.length).toBeGreaterThanOrEqual(30);
+    expect(env.DEMO_MODE).toBe(false);
+    expect(env.ENABLE_CRON_JOBS).toBe(true);
+    expect(env.COOKIE_SAME_SITE).toBe("lax");
+  });
+
+  it("allows omitting SMTP and Discord credentials when DEMO_MODE=true and disables crons by default", () => {
+    const {
+      ENABLE_CRON_JOBS: _ecj,
+      EMAIL_USER: _eu,
+      EMAIL_PASS: _ep,
+      DISCORD_CLIENT_ID: _dci,
+      DISCORD_CLIENT_SECRET: _dcs,
+      DISCORD_REDIRECT_URI: _dru,
+      DISCORD_BOT_TOKEN: _dbt,
+      DISCORD_TARGET_GUILD_ID: _dtg,
+      BOT_REQUIRED_PERMISSIONS_INT: _brp,
+      ...coreOnlyEnv
+    } = parsedExample;
+
+    const env = parseEnv({
+      ...coreOnlyEnv,
+      DEMO_MODE: "true",
+    });
+
+    expect(env.DEMO_MODE).toBe(true);
+    expect(env.ENABLE_CRON_JOBS).toBe(false);
+    expect(env.DEMO_ADMIN_EMAIL).toBe("demo@codicash.dev");
+    expect(env.DEMO_RESET_TTL_HOURS).toBe(6);
+    expect(env.DEMO_MAX_RECORDS).toBe(150);
+  });
+
+  it("respects explicit ENABLE_CRON_JOBS and COOKIE_SAME_SITE overrides", () => {
+    const env = parseEnv({
+      ...parsedExample,
+      DEMO_MODE: "true",
+      ENABLE_CRON_JOBS: "true",
+      COOKIE_SAME_SITE: "none",
+      DEMO_RESET_TTL_HOURS: "12",
+      DEMO_MAX_RECORDS: "80",
+    });
+
+    expect(env.ENABLE_CRON_JOBS).toBe(true);
+    expect(env.COOKIE_SAME_SITE).toBe("none");
+    expect(env.DEMO_RESET_TTL_HOURS).toBe(12);
+    expect(env.DEMO_MAX_RECORDS).toBe(80);
   });
 
   it("normalizes trailing slashes and parses multiple CORS origins", () => {

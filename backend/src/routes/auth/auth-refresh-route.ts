@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { env } from "../../config/env";
+import { ENV } from "../../config/env";
 import { AppError } from "../../utils/app-error";
 import z, { any } from "zod";
 import type { FastifyJWT } from "@fastify/jwt";
@@ -98,8 +98,8 @@ export async function authRefreshRoute(app: FastifyInstance) {
         return reply
           .setCookie("refreshToken", tokens.refreshToken, {
             path: "/",
-            secure: true,
-            sameSite: "strict",
+            secure: ENV.NODE_ENV === "production",
+            sameSite: ENV.COOKIE_SAME_SITE,
             httpOnly: true,
           })
           .status(200)

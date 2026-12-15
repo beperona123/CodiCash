@@ -1,11 +1,18 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import fastifyJwt from "@fastify/jwt";
 import cookie from "@fastify/cookie";
 import fastifyOauth2 from "@fastify/oauth2";
+import rateLimit from "@fastify/rate-limit";
+import fastifyStatic from "@fastify/static";
 import { randomUUID } from "crypto";
 import { ENV } from "./config/env";
 import { swaggerConfig } from "./config/swagger";
+import { prisma } from "./lib/prisma";
+import { ensureDemoDataReady, isDemoBlockedRequest } from "./services/demo-service";
+import { demoRoutes } from "./routes/demo/demo-routes";
 import { createUserRoute } from "./routes/users/create-user-route";
 import { deleteUserRoute } from "./routes/users/delete-current-user-route";
 import { authLoginRoute } from "./routes/auth/auth-login-route";
@@ -47,10 +54,43 @@ import { getDiscordLinkedRoute } from "./routes/auth/get-discord-linked-route";
 import { getAuthStateFunction } from "./functions/auth/get-auth-state-function";
 import type { FastifyInstance } from "fastify";
 
-export async function createApp(): Promise<FastifyInstance> {
+export interface CreateAppOptions {
+  demoMode?: boolean;
+  demoMaxRecords?: number;
+  staticDir?: string;
+  enableRateLimit?: boolean;
+}
+
+const API_ONLY_PREFIXES = [
+  "/docs",
+  "/health",
+  "/demo/",
+  "/users/",
+  "/sales/",
+  "/expenses/",
+  "/overview/",
+  "/auth/",
+  "/2fa/",
+];
+
+export async function createApp(options: CreateAppOptions = {}): Promise<FastifyInstance> {
+  const demoMode = options.demoMode ?? ENV.DEMO_MODE;
+  const demoMaxRecords = options.demoMaxRecords ?? ENV.DEMO_MAX_RECORDS;
+  const configuredStaticDir = options.staticDir ?? ENV.STATIC_FRONTEND_DIR;
+  const resolvedStaticDir = configuredStaticDir ? resolve(configuredStaticDir) : undefined;
+  const hasStaticFrontend = Boolean(resolvedStaticDir && existsSync(resolvedStaticDir));
+  const enableRateLimit = options.enableRateLimit ?? ENV.NODE_ENV !== "test";
+
   const app = Fastify({ logger: true });
 
   await swaggerConfig(app);
+
+  if (enableRateLimit) {
+    await app.register(rateLimit, {
+      max: 120,
+      timeWindow: "1 minute",
+    });
+  }
 
   app.register(cors, {
     origin: ENV.CORS_ORIGIN,
@@ -60,23 +100,22 @@ export async function createApp(): Promise<FastifyInstance> {
   });
   app.register(fastifyJwt, { secret: ENV.JWT_SECRET });
   app.register(cookie, {
-    secret: ENV.COOKIE_SECRET, // opcional, caso queira cookies assinados
-    // outras opções
+    secret: ENV.COOKIE_SECRET,
   });
 
   app.register(fastifyOauth2, {
-    name: "discordOAuth2", // nome para referenciar depois
+    name: "discordOAuth2",
     credentials: {
       client: {
         id: ENV.DISCORD_CLIENT_ID,
         secret: ENV.DISCORD_CLIENT_SECRET,
-      }, // usar a configuração pronta para Discord
+      },
       auth: fastifyOauth2.DISCORD_CONFIGURATION,
     },
     startRedirectPath: "/auth/discord/redirect-automatico",
     scope: ["identify", "email", "guilds.join"],
     callbackUri: ENV.DISCORD_REDIRECT_URI,
-    generateStateFunction: async function (request: any) {
+    generateStateFunction: async function (_request: unknown) {
       return randomUUID();
     },
     checkStateFunction: async (request) => {
@@ -91,7 +130,7 @@ export async function createApp(): Promise<FastifyInstance> {
       try {
         const authState = await getAuthStateFunction(state);
 
-        (request as any).authState = authState;
+        (request as unknown as { authState: unknown }).authState = authState;
         return true;
       } catch (error) {
         console.error("Falha na validação do state:", (error as Error).message);
@@ -110,7 +149,7 @@ export async function createApp(): Promise<FastifyInstance> {
       }
 
       const token = authHeader.split(" ")[1];
-      const decoded = await app.jwt.verify<Payload>(token); // então:
+      const decoded = await app.jwt.verify<Payload>(token);
 
       request.user = {
         id: decoded.id,
@@ -122,6 +161,74 @@ export async function createApp(): Promise<FastifyInstance> {
       return reply.status(401).send({ message: "Token inválido ou ausente" });
     }
   });
+
+  if (demoMode) {
+    // Bloqueia mutações destrutivas/externas antes mesmo de validar body/auth
+    app.addHook("onRequest", async (request, reply) => {
+      if (isDemoBlockedRequest(request.method, request.url)) {
+        return reply.status(403).send({
+          message: "Esta ação está desabilitada no modo demonstração.",
+          code: 403,
+        });
+      }
+    });
+
+    // Lazy reset no login demo + teto seguro de registros para vendas/despesas
+    app.addHook("preHandler", async (request, reply) => {
+      const pathname = request.url.split("?")[0]?.replace(/\/+$/, "") || "/";
+
+      if (request.method === "POST" && pathname === "/login") {
+        const body = request.body as { email?: string } | undefined;
+        if (body?.email?.toLowerCase() === ENV.DEMO_ADMIN_EMAIL.toLowerCase()) {
+          await ensureDemoDataReady();
+        }
+        return;
+      }
+
+      if (
+        request.method === "POST" &&
+        (pathname === "/expenses/create_expense" || pathname === "/sales/create_sale")
+      ) {
+        let userId = (request.user as { id?: string } | undefined)?.id;
+        if (!userId && request.headers.authorization) {
+          try {
+            const token = request.headers.authorization.split(" ")[1];
+            if (token) {
+              const decoded = await app.jwt.verify<Payload>(token);
+              userId = decoded.id;
+            }
+          } catch {
+            return;
+          }
+        }
+        if (!userId) {
+          return;
+        }
+
+        if (pathname === "/expenses/create_expense") {
+          const count = await prisma.expense.count({ where: { created_by: userId } });
+          if (count >= demoMaxRecords) {
+            return reply.status(400).send({
+              message: `Limite de ${demoMaxRecords} despesas do modo demonstração atingido. Clique em "Restaurar dados" para limpar o ambiente.`,
+              code: 400,
+            });
+          }
+        }
+
+        if (pathname === "/sales/create_sale") {
+          const count = await prisma.sale.count({ where: { created_by: userId } });
+          if (count >= demoMaxRecords) {
+            return reply.status(400).send({
+              message: `Limite de ${demoMaxRecords} vendas do modo demonstração atingido. Clique em "Restaurar dados" para limpar o ambiente.`,
+              code: 400,
+            });
+          }
+        }
+      }
+    });
+  }
+
+  app.register(demoRoutes, { demoMode, demoMaxRecords });
   app.register(createUserRoute, { prefix: "/users" });
   app.register(deleteUserRoute, { prefix: "/users" });
   app.register(readUserProfileRoute, { prefix: "/users" });
@@ -158,11 +265,32 @@ export async function createApp(): Promise<FastifyInstance> {
   app.register(AuthCallbackDiscordRoute, { prefix: "/auth" });
   app.register(authUnlinkDiscordRoute, { prefix: "/auth" });
   app.register(getDiscordLinkedRoute, { prefix: "/auth" });
-  app.get("/", { preHandler: [app.authenticate] }, async (request, reply) => {
-    return "Codi Cash API rodando! Acesse /docs para a documentação.";
-  }); // ------------------------------------------------------------------
-  // ESTE É O RETURN QUE ESTAVA FALTANDO OU INACESSÍVEL NO SEU ERRO!
-  // ------------------------------------------------------------------
+
+  if (hasStaticFrontend && resolvedStaticDir) {
+    await app.register(fastifyStatic, {
+      root: resolvedStaticDir,
+      prefix: "/",
+      wildcard: false,
+    });
+
+    app.setNotFoundHandler(async (request, reply) => {
+      const pathname = request.url.split("?")[0] || "/";
+      const acceptsHtml = request.headers.accept?.includes("text/html");
+      const isApiPath = API_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+      if (request.method === "GET" && acceptsHtml && !isApiPath) {
+        return reply.sendFile("index.html");
+      }
+
+      return reply.status(404).send({
+        message: `Route ${request.method}:${request.url} not found`,
+      });
+    });
+  } else {
+    app.get("/", { preHandler: [app.authenticate] }, async (_request, _reply) => {
+      return "Codi Cash API rodando! Acesse /docs para a documentação.";
+    });
+  }
 
   return app;
 }

@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { AppError } from "../../utils/app-error";
 import { authLogoutFunction } from "../../functions/auth/auth-logout-function";
 
+import { ENV } from "../../config/env";
 import { z } from "zod";
 
 const authLogoutSuccessResponseDoc = {
@@ -73,7 +74,8 @@ export async function authLogoutRoute(app: FastifyInstance) {
         reply.clearCookie("refreshToken", {
           path: "/",
           httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
+          secure: ENV.NODE_ENV === "production",
+          sameSite: ENV.COOKIE_SAME_SITE,
         });
         return reply.status(200).send({ status: "Logout realizado com sucesso" });
       } catch (error) {

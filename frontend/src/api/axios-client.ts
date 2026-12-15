@@ -10,10 +10,10 @@ interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL?.trim() || "http://localhost:3000").replace(
-  /\/+$/,
-  "",
-);
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const API_BASE_URL = (
+  rawApiUrl !== undefined ? rawApiUrl.trim() : "http://localhost:3000"
+).replace(/\/+$/, "");
 
 const api = axios.create({
   baseURL: API_BASE_URL,
