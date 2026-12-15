@@ -27,7 +27,7 @@ Este guia documenta a configuração de **custo mínimo** para manter uma versã
    - **Branch connected to production:** `production`
    - Ative **Wait for CI** (assim o Railway só inicia o build quando o workflow `.github/workflows/deploy-production.yml` do GitHub Actions terminar verde).
 4. Em **Service Settings → Networking**:
-   - Clique em **Generate Domain** (ex.: `codicash-demo.up.railway.app`).
+   - Clique em **Generate Domain** (ex.: `codicash-demo.up.railway.app`) com **Target Port `8080`** (padrão do `Dockerfile.railway`).
 5. Em **Workspace Settings → Billing**:
    - Configure um **Hard Usage Limit** (ex.: `$5`) como proteção contra picos inesperados.
 
@@ -62,7 +62,7 @@ DEMO_RESET_TTL_HOURS=6
 DEMO_MAX_RECORDS=150
 ```
 
-> **Observação:** como `DEMO_MODE=true`, variáveis de **SMTP** e **Discord OAuth/Bot** são totalmente opcionais e não precisam ser preenchidas. A porta (`PORT`) é injetada automaticamente pelo Railway.
+> **Observação:** como `DEMO_MODE=true`, variáveis de **SMTP** e **Discord OAuth/Bot** são totalmente opcionais e não precisam ser preenchidas. O `Dockerfile.railway` já define `PORT=8080` (`EXPOSE 8080`) por padrão, alinhado ao Target Port `8080` do Railway.
 
 ---
 
