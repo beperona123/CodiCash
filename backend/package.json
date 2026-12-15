@@ -1,7 +1,7 @@
 {
-  "name": "api",
+  "name": "codicash-backend",
   "version": "1.0.0",
-  "description": "Back",
+  "description": "API REST do CodiCash — gestão financeira com Fastify, TypeScript, Prisma e PostgreSQL",
   "main": "dist/server.js",
   "scripts": {
     "test": "vitest run",
@@ -30,9 +30,17 @@
       "prettier --write"
     ]
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "codicash",
+    "fastify",
+    "typescript",
+    "prisma",
+    "postgresql",
+    "financial-management",
+    "rest-api"
+  ],
+  "author": "Bernardo Gará Perona",
+  "license": "MIT",
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
     "@fastify/cors": "^11.1.0",
