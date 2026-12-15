@@ -1,0 +1,133 @@
+name: Production CI/CD (Railway Wait for CI)
+
+# Dispara exclusivamente no fluxo de deploy da branch `production`
+# (PRs e pushes na `main` são validados localmente antes da abertura de PR).
+on:
+  push:
+    branches:
+      - production
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-ci:
+    name: Backend Quality Gate & Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_pass
+          POSTGRES_DB: test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test_user -d test_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://test_user:test_pass@localhost:5432/test_db
+      PORT: "3000"
+      NODE_ENV: test
+      API_URL: http://localhost:3000
+      FRONTEND_URL: http://localhost:5173
+      CORS_ORIGIN: http://localhost:5173
+      JWT_SECRET: ci_test_jwt_secret_key_with_at_least_16_chars
+      JWT_EXPIRES_IN: 15m
+      JWT_REFRESH_SECRET: ci_test_refresh_secret_key_with_at_least_16_chars
+      JWT_REFRESH_EXPIRES_IN: 1d
+      COOKIE_SECRET: ci_test_cookie_secret_key_with_at_least_16_chars
+      EMAIL_USER: noreply@example.com
+      EMAIL_PASS: ci_test_smtp_app_password
+      DISCORD_CLIENT_ID: "000000000000000000"
+      DISCORD_CLIENT_SECRET: ci_test_discord_client_secret
+      DISCORD_REDIRECT_URI: http://localhost:3000/auth/discord/callback
+      DISCORD_BOT_TOKEN: ci_test_discord_bot_token_with_at_least_30_chars
+      DISCORD_TARGET_GUILD_ID: "000000000000000000"
+      BOT_REQUIRED_PERMISSIONS_INT: "3073"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      - name: Run automated test suite
+        run: npm test
+
+  frontend-ci:
+    name: Frontend Quality Gate & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    env:
+      VITE_API_URL: ""
+      VITE_DEMO_MODE: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+  railway-deploy-gate:
+    name: Railway Deploy Gate
+    runs-on: ubuntu-latest
+    needs: [backend-ci, frontend-ci]
+    steps:
+      - name: Confirm CI gate passed for Railway Wait for CI
+        run: |
+          echo "All backend and frontend quality gates passed on branch '${GITHUB_REF_NAME}'."
+          echo "Railway (configured with Wait for CI on branch 'production') can now build and deploy Dockerfile.railway."
