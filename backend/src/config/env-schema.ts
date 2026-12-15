@@ -32,6 +32,8 @@ const baseEnvSchema = z.object({
       "PORT deve ser um número entre 1 e 65535",
     ),
 
+  HOST: z.string().trim().min(1).optional(),
+
   NODE_ENV: z
     .string()
     .trim()
@@ -213,6 +215,7 @@ export const envSchema = baseEnvSchema
   })
   .transform((data) => ({
     ...data,
+    HOST: data.HOST ?? (data.NODE_ENV === "production" ? "::" : "0.0.0.0"),
     ENABLE_CRON_JOBS: data.ENABLE_CRON_JOBS ?? !data.DEMO_MODE,
     EMAIL_USER: data.EMAIL_USER ?? "demo-disabled@codicash.dev",
     EMAIL_PASS: data.EMAIL_PASS ?? "demo_disabled_smtp_password",

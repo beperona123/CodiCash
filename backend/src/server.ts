@@ -17,9 +17,9 @@ const InitServer = async () => {
       await import("./config/auto-seed");
     }
 
-    await app.listen({ port: ENV.PORT, host: "0.0.0.0" });
+    await app.listen({ port: ENV.PORT, host: ENV.HOST });
     console.log(
-      `Server inicializado na porta ${ENV.PORT} (mode=${ENV.DEMO_MODE ? "demo" : "standard"}, crons=${ENV.ENABLE_CRON_JOBS})`,
+      `Server inicializado em ${ENV.HOST}:${ENV.PORT} (mode=${ENV.DEMO_MODE ? "demo" : "standard"}, crons=${ENV.ENABLE_CRON_JOBS})`,
     );
   } catch (err) {
     app.log.error(err);

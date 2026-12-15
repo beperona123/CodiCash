@@ -62,7 +62,7 @@ DEMO_RESET_TTL_HOURS=6
 DEMO_MAX_RECORDS=150
 ```
 
-> **Observação:** como `DEMO_MODE=true`, variáveis de **SMTP** e **Discord OAuth/Bot** são totalmente opcionais e não precisam ser preenchidas. O `Dockerfile.railway` já define `PORT=8080` (`EXPOSE 8080`) por padrão, alinhado ao Target Port `8080` do Railway.
+> **Observação:** como `DEMO_MODE=true`, variáveis de **SMTP** e **Discord OAuth/Bot** são totalmente opcionais e não precisam ser preenchidas. O `Dockerfile.railway` usa `node:22-bookworm-slim` com `openssl` + `ca-certificates`, define `PORT=8080` e `HOST=::` (dual-stack IPv6/IPv4 para o healthcheck interno do Railway) e converte automaticamente URLs `-pooler` do Neon para conexão direta nas migrações do Prisma (ou respeita `DIRECT_URL` caso informado).
 
 ---
 

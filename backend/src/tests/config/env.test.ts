@@ -24,6 +24,22 @@ describe("Environment configuration (env-schema + .env.example)", () => {
     expect(env.DEMO_MODE).toBe(false);
     expect(env.ENABLE_CRON_JOBS).toBe(true);
     expect(env.COOKIE_SAME_SITE).toBe("lax");
+    expect(env.HOST).toBe("0.0.0.0");
+  });
+
+  it("defaults HOST to IPv6 dual-stack '::' in production and respects explicit HOST override", () => {
+    const prodEnv = parseEnv({
+      ...parsedExample,
+      NODE_ENV: "production",
+    });
+    expect(prodEnv.HOST).toBe("::");
+
+    const customHostEnv = parseEnv({
+      ...parsedExample,
+      NODE_ENV: "production",
+      HOST: "127.0.0.1",
+    });
+    expect(customHostEnv.HOST).toBe("127.0.0.1");
   });
 
   it("allows omitting SMTP and Discord credentials when DEMO_MODE=true and disables crons by default", () => {
