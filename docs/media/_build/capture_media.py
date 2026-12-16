@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Captura 4 screenshots e gera 1 GIF de interação a partir da demo do CodiCash."""
+"""Captura 4 screenshots e gera 1 GIF de interação do CodiCash (modo padrão ou demo)."""
 
 from __future__ import annotations
 
@@ -38,7 +38,22 @@ def dismiss_toasts(page) -> None:
     )
 
 
-def capture(url: str) -> None:
+def sign_in(page, url: str, email: str | None = None, password: str | None = None) -> None:
+    page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    if email and password:
+        page.locator('input[name="email"]').fill(email)
+        page.locator('input[name="password"]').fill(password)
+        page.get_by_role("button", name="Entrar", exact=True).click()
+    else:
+        page.get_by_role("button", name="Entrar como Admin Demo (1 clique)").click()
+    page.wait_for_url(lambda u: "/signin" not in u, timeout=25000)
+    page.wait_for_function(
+        "() => document.body.innerText.includes('R$') && !document.body.innerText.includes('R$\\u00a00,00')",
+        timeout=20000,
+    )
+
+
+def capture(url: str, email: str | None = None, password: str | None = None) -> None:
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     tmp_dir = Path(tempfile.mkdtemp(prefix="codicash-media-"))
     video_dir = tmp_dir / "video"
@@ -51,13 +66,7 @@ def capture(url: str) -> None:
             # 1) Captura das 4 telas em 1280x800 (mesma proporção 16:10, sem cortar legendas)
             ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="pt-BR")
             page = ctx.new_page()
-            page.goto(url, wait_until="domcontentloaded", timeout=30000)
-            page.get_by_role("button", name="Entrar como Admin Demo (1 clique)").click()
-            page.wait_for_url(lambda u: "/signin" not in u, timeout=25000)
-            page.wait_for_function(
-                "() => document.body.innerText.includes('R$') && !document.body.innerText.includes('R$\\u00a00,00')",
-                timeout=20000,
-            )
+            sign_in(page, url, email=email, password=password)
             wait_settled(page, 1800)
             dismiss_toasts(page)
             page.wait_for_timeout(300)
@@ -67,9 +76,22 @@ def capture(url: str) -> None:
             page.screenshot(path=str(p1))
             save_jpg(p1, MEDIA_DIR / "01-dashboard.jpg")
 
-            # 02 - Gráficos comparativos (scroll direto no elemento)
+            # 02 - Gráficos comparativos (posiciona o card no topo sem cortar legendas)
             heading = page.get_by_text("Comparativo de Despesas e Receitas").first
-            heading.scroll_into_view_if_needed()
+            heading.evaluate(
+                """(el) => {
+                  const card = el.closest('div[class*="rounded"]') || el.parentElement;
+                  card.scrollIntoView({ block: 'start' });
+                  let node = card.parentElement;
+                  while (node) {
+                    if (node.scrollHeight > node.clientHeight + 20) {
+                      node.scrollTop = Math.max(0, node.scrollTop - 24);
+                      return;
+                    }
+                    node = node.parentElement;
+                  }
+                }"""
+            )
             page.wait_for_timeout(1000)
             dismiss_toasts(page)
             p2 = tmp_dir / "02.png"
@@ -104,13 +126,7 @@ def capture(url: str) -> None:
                 record_video_size={"width": 1280, "height": 800},
             )
             gpage = gctx.new_page()
-            gpage.goto(url, wait_until="domcontentloaded", timeout=30000)
-            gpage.get_by_role("button", name="Entrar como Admin Demo (1 clique)").click()
-            gpage.wait_for_url(lambda u: "/signin" not in u, timeout=25000)
-            gpage.wait_for_function(
-                "() => document.body.innerText.includes('R$') && !document.body.innerText.includes('R$\\u00a00,00')",
-                timeout=20000,
-            )
+            sign_in(gpage, url, email=email, password=password)
             wait_settled(gpage, 1300)
             dismiss_toasts(gpage)
 
@@ -129,11 +145,14 @@ def capture(url: str) -> None:
                 add_btn.click()
                 gpage.wait_for_timeout(1200)
                 gpage.keyboard.press("Escape")
-                gpage.wait_for_timeout(300)
+                gpage.wait_for_timeout(600)
                 close_btn = gpage.locator('button:has-text("Cancelar"), button[aria-label="Close"], button:has-text("×")').first
                 if close_btn.is_visible():
-                    close_btn.click()
-                    gpage.wait_for_timeout(300)
+                    try:
+                        close_btn.click(timeout=2000)
+                        gpage.wait_for_timeout(300)
+                    except Exception:
+                        pass
 
             gpage.locator('a[href="/expenses"]').first.click()
             gpage.wait_for_url("**/expenses", timeout=15000)
@@ -187,5 +206,7 @@ def capture(url: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default=DEFAULT_URL)
+    parser.add_argument("--email", default=None)
+    parser.add_argument("--password", default=None)
     args = parser.parse_args()
-    capture(args.url)
+    capture(args.url, email=args.email, password=args.password)

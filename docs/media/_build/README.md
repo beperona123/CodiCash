@@ -19,4 +19,4 @@ python docs/media/_build/make_banner.py
 python docs/media/_build/capture_media.py
 ```
 
-Para capturar de um servidor local em vez da demo em produção, informe `--url http://localhost:3000`.
+Para capturar do ambiente local completo (`DEMO_MODE=false`) em vez da demo em produção, informe `--url http://localhost:5173 --email john.doe@gmail.com --password 12345678`.

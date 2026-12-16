@@ -39,7 +39,7 @@ O projeto nasceu como trabalho de conclusão do curso da Codi Academy (Challenge
 
 <div align="center">
 
-<img src="docs/media/demo-interacao.gif" width="100%" alt="Navegação pela demonstração do CodiCash entre o dashboard, vendas, cadastro de nova venda e despesas">
+<img src="docs/media/demo-interacao.gif" width="100%" alt="Navegação pelo CodiCash entre o dashboard, vendas, cadastro de nova venda e despesas">
 
 <img src="docs/media/01-dashboard.jpg" width="49%" alt="Dashboard principal com indicadores financeiros e cursos mais vendidos"> <img src="docs/media/02-graficos.jpg" width="49%" alt="Gráficos comparativos de receitas e despesas por período">
 <img src="docs/media/03-vendas.jpg" width="49%" alt="Módulo de vendas com totalizadores, filtros e lista paginada"> <img src="docs/media/04-despesas.jpg" width="49%" alt="Módulo de despesas com categorias fixas e variáveis e status de pagamento">

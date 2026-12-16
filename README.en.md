@@ -39,7 +39,7 @@ The project started as the final capstone project at Codi Academy (Challenge VII
 
 <div align="center">
 
-<img src="docs/media/demo-interacao.gif" width="100%" alt="Walkthrough of the CodiCash demo across dashboard, sales, new sale modal, and expenses">
+<img src="docs/media/demo-interacao.gif" width="100%" alt="Walkthrough of CodiCash across dashboard, sales, new sale modal, and expenses">
 
 <img src="docs/media/01-dashboard.jpg" width="49%" alt="Main dashboard with financial KPIs and top-selling courses"> <img src="docs/media/02-graficos.jpg" width="49%" alt="Comparative revenue versus expenses charts across periods">
 <img src="docs/media/03-vendas.jpg" width="49%" alt="Sales module with summary cards, filters, and paginated table"> <img src="docs/media/04-despesas.jpg" width="49%" alt="Expenses module with fixed and variable categories and payment status">
