@@ -6,6 +6,10 @@ if [ ! -d "node_modules/.prisma/client" ]; then
   npx --no-install prisma generate
 fi
 
+if [ -f "dist/scripts/check-db-connection.js" ]; then
+  node dist/scripts/check-db-connection.js
+fi
+
 MAX_RETRIES=5
 ATTEMPT=1
 

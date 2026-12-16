@@ -27,7 +27,8 @@ RUN npm run build
 FROM node:22-bookworm-slim AS backend-builder
 WORKDIR /app/backend
 
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/* \
+    && echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
 
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci
@@ -43,7 +44,8 @@ RUN npm run build
 FROM node:22-bookworm-slim AS production
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/* \
+    && echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
 
 ENV NODE_ENV=production
 ENV PORT=8080
