@@ -54,7 +54,7 @@ Toda mudança de planejamento (neste arquivo ou no planejamento geral) deve atua
    - Sem banco PostgreSQL local rodando para a suíte de integração do backend, rode `node scripts/gate.mjs --skip-backend-db` e registre explicitamente na tabela do PR o que não rodou.
 6. **Entrega do PR (sempre em PT-BR):**
    - Siga [`.github/pull_request_template.md`](.github/pull_request_template.md): título em Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `ci:`), tipo no topo, tabela real dos comandos/testes executados e impacto/reversão.
-   - **Evidência visual descartável (somente mudanças visíveis de UI):** salve 1–2 prints pontuais fora do repositório (`$env:TEMP\pr-evidence\` ou `/tmp/pr-evidence/`), anexe com `gh pr create --body-file <arquivo> --attach '<caminho>#<alt>'` e apague os arquivos temporários após abrir o PR. **0 bytes de imagem no Git.**
+   - **Evidência visual descartável (somente mudanças visíveis de UI):** salve 1–2 prints pontuais fora do repositório (`$env:TEMP\pr-evidence\` ou `/tmp/pr-evidence/`), anexe **obrigatoriamente** as imagens reais via `gh pr create --body-file <arquivo> --attach '<caminho>#<alt>'` (ou `gh pr edit <N> --attach`, sempre com `--body-file` em UTF-8 sem BOM) e apague os arquivos temporários após confirmar o upload. **Nunca substitua prints anexados por descrição em texto. 0 bytes de imagem no Git.**
 
 ## 4. Proibições Duras e Regras Operacionais
 
