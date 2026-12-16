@@ -90,4 +90,4 @@ erDiagram
 ## Migrações e variáveis de conexão
 
 - **Migrações:** versionadas em `backend/prisma/migrations/` e aplicadas em desenvolvimento via `npm run prisma:migrate` ou em produção via `prisma migrate deploy` no `backend/entrypoint.sh`.
-- **Conexão:** configurada por `DATABASE_URL` (e `DIRECT_URL` opcional para migrações quando o runtime usa connection pooler, conforme [`docs/DEPLOY_RAILWAY.md`](DEPLOY_RAILWAY.md)).
+- **Conexão:** configurada por `DATABASE_URL` (e `DIRECT_URL` opcional para migrações quando o runtime usa connection pooler no Neon, conforme [`docs/arquitetura.md`](arquitetura.md)).

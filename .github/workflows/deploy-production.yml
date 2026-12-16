@@ -119,6 +119,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Run frontend unit tests
+        run: npm test
+
       - name: Build
         run: npm run build
 

@@ -133,9 +133,8 @@ The technical docs in `docs/` are written directly from the codebase and databas
 
 | Document | Description |
 | --- | --- |
-| [Architecture](docs/arquitetura.md) | System components, back-end/front-end split, security, and demo mode (in Portuguese). |
+| [Architecture](docs/arquitetura.md) | System components, runtime topologies (full self-hosted vs. Railway + Neon demo), security, and CI/CD (in Portuguese). |
 | [Data model](docs/dados.md) | Relational entities, relationships, enums, and migrations (in Portuguese). |
-| [Railway deployment](docs/DEPLOY_RAILWAY.md) | Step-by-step guide for single-service cloud deployment with environment variables (in Portuguese). |
 | [API Swagger](https://codicash-production.up.railway.app/docs) | Interactive reference of all API endpoints, parameters, and responses. |
 
 The automated back-end test suite runs HTTP integration tests against a dedicated PostgreSQL test database covering authentication flows, sales and expenses CRUD, dashboard indicators, and demo mode guardrails.

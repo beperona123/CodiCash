@@ -1,0 +1,9 @@
+{
+  "optionalGlobal": [
+    "tdd",
+    "code-comments",
+    "project-docs",
+    "workflow-gate"
+  ],
+  "sources": []
+}

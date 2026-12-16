@@ -1,36 +1,72 @@
 # AGENTS.md — CodiCash
 
+Fonte única de verdade para todos os agentes (**Claude Code**, **Antigravity** e **Codex**). `CLAUDE.md` delega diretamente para este arquivo.
+
 Toda mudança de planejamento (neste arquivo ou no planejamento geral) deve atualizar a issue de planejamento (mãe) [#9 — Planejamento Go Public](https://github.com/beperona123/CodiCash/issues/9) e suas subissues no GitHub Issues.
 
 ## Contexto do Projeto
+
 **CodiCash** é uma aplicação full-stack de gestão financeira (vendas, despesas, dashboard com indicadores e gráficos, autenticação JWT com refresh token, 2FA, recuperação de senha por e-mail e integração com Discord OAuth/bot), preparada como projeto de portfólio.
 
 - `backend/` — API REST em Fastify + TypeScript + Prisma ORM + PostgreSQL + Zod + Swagger + Vitest/Supertest.
-- `frontend/` — Interface web em React + TypeScript + Vite + TailwindCSS + Recharts.
+- `frontend/` — Interface web em React + TypeScript + Vite + TailwindCSS + Recharts + Vitest.
 
-## Fluxo de Trabalho
-- **1 branch e 1 PR por subissue**: mantenha cada PR restrito ao escopo e aos critérios de aceite da respectiva subissue.
-  - *Exceção aprovada pelo autor (09/12/2026)*: as subissues `#1`, `#2` e `#3` (bloco de fundação: `.env.example`, dependências/lockfile e Docker/Compose) foram consolidadas em um único branch/PR (`fix/go-public-sub-issues` → `main`). As demais subissues (`#4`, `#5`, `#13`, `#6`, `#7`, `#8`) seguem a regra padrão de 1 branch / 1 PR por subissue.
-- **Testes locais e TDD**:
-  - Toda nova funcionalidade deve seguir **TDD (Red → Green → Refactor)**.
-  - Lint, typecheck, build e a suíte completa de testes devem passar **localmente** antes de abrir qualquer PR.
-- **CI/CD restrito ao deploy (`main` → `production` → Railway)**:
-  - O workflow `.github/workflows/deploy-production.yml` dispara **somente** em `push` na branch `production` (ou `workflow_dispatch`), sem rodar em PRs nem em push na `main`.
-  - Após o quality gate passar verde na branch `production`, o Railway (conectado à branch `production` com **Wait for CI**) faz o build e deploy automático via `railway.json` + `Dockerfile.railway`.
-- **Planejamento vivo**: ao adicionar, remover, dividir ou replanejar tarefas, estimativas ou prazos, atualize a issue mãe (`#9`) e as subissues correspondentes antes ou junto da mudança.
-- **Visibilidade**: mantenha o repositório privado até a conclusão do planejamento e confirmação explícita do autor para Go Public.
-- **Calendário**: prazos consideram apenas dias úteis (sem fins de semana nem feriados) e estimativas assumem desenvolvimento assistido por IA.
+**Leia antes de planejar ou editar (contexto técnico):**
+- Arquitetura, modos de execução (raiz/completo vs. demo Railway + Neon), auth e pipeline de produção: [`docs/arquitetura.md`](docs/arquitetura.md)
+- Modelo de dados, tabelas e migrações Prisma: [`docs/dados.md`](docs/dados.md)
+- Contrato das rotas da API (Swagger/OpenAPI): `backend/src/config/swagger.ts` e `backend/src/routes/**` (servido em `/docs`)
 
-## Documentação Viva (PT-BR)
+## 1. Intake (classifique antes de tocar em qualquer arquivo)
+
+| Modo | Exemplos | Branch | TDD | Code Review + Gate |
+|---|---|---|---|---|
+| **1. Feature / Plano** | Nova funcionalidade, regra de negócio, mudança estrutural | `agent/<slug>` (1 branch / 1 PR por subissue) | Sim (Red → Green → Refactor) | Sim |
+| **2. Fix / Ajuste** | Bug fix, regressão, ajuste visual/copy | `agent/<slug>` | Bug: teste de regressão falhando antes. Copy/trivial: não | Sim |
+| **3. Exploração / Dúvida** | Pesquisa, auditoria, pergunta | Nenhuma | Não | Não |
+
+- *Exceção histórica aprovada pelo autor (09/12/2026)*: as subissues `#1`, `#2` e `#3` foram consolidadas em `fix/go-public-sub-issues`. As demais seguem 1 branch / 1 PR por subissue.
+
+## 2. Governança de Skills (Claude, Antigravity e Codex)
+
+- Manifesto declarativo: [`skills.json`](skills.json) (skills globais/externas) + `.agents/skills/<nome>/SKILL.md` (skills próprias do projeto).
+- **Ao iniciar em um novo ambiente ou container:** rode `python scripts/sync_skills.py --check`. Se alguma skill estiver ausente, rode `python scripts/sync_skills.py` antes de executar o fluxo.
+- **Ao adicionar uma nova skill pedida pelo usuário:** declare-a em `skills.json` (ou crie em `.agents/skills/<nome>/SKILL.md`), rode `python scripts/sync_skills.py` e valide com `python scripts/sync_skills.py --check`.
+- **Nunca** commite pastas vendored de skills de terceiros nem symlinks com caminhos locais da máquina.
+
+## 3. Fluxo de Engenharia e Qualidade
+
+1. **Anti-overengineering:** resolva o escopo pedido com a menor mudança completa. Reaproveite helpers/padrões existentes; não crie abstrações especulativas, configs nem dependências novas para poucas linhas.
+2. **TDD (Red → Green → Refactor):** escreva o teste do comportamento observável primeiro, confirme que falha pelo motivo certo e implemente o mínimo para passar.
+3. **Edge cases, idempotência e race conditions:** em código que muta estado ou manipula dinheiro/datas/auth, verifique duplo envio, respostas fora de ordem, estado compartilhado atômico, callbacks duplicados e limites (vazio, zero, negativo, fuso horário) e cubra com teste.
+4. **Code Review por subagente independente (antes do PR Gate):** dispare um subagente com contexto limpo aplicando [`.agents/skills/pr-code-review/SKILL.md`](.agents/skills/pr-code-review/SKILL.md) no diff completo (sem editar código). O agente principal aplica as correções válidas e revalida os testes da área alterada.
+5. **PR Gate local:**
+   - Loop rápido enquanto edita: `node scripts/gate.mjs check` (lint + typecheck + testes unitários do frontend + lint/typecheck do backend).
+   - Gate completo antes do push/PR: `node scripts/gate.mjs` (check + build de ambos + testes do backend).
+   - Se uma etapa falhar, corrija e re-rode só ela durante o loop (`node scripts/gate.mjs --only <etapa>`). Se o fix tocou em código de produção, faça uma passada final limpa do gate antes de abrir o PR.
+   - Sem banco PostgreSQL local rodando para a suíte de integração do backend, rode `node scripts/gate.mjs --skip-backend-db` e registre explicitamente na tabela do PR o que não rodou.
+6. **Entrega do PR (sempre em PT-BR):**
+   - Siga [`.github/pull_request_template.md`](.github/pull_request_template.md): título em Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `ci:`), tipo no topo, tabela real dos comandos/testes executados e impacto/reversão.
+   - **Evidência visual descartável (somente mudanças visíveis de UI):** salve 1–2 prints pontuais fora do repositório (`$env:TEMP\pr-evidence\` ou `/tmp/pr-evidence/`), anexe com `gh pr create --body-file <arquivo> --attach '<caminho>#<alt>'` e apague os arquivos temporários após abrir o PR. **0 bytes de imagem no Git.**
+
+## 4. Proibições Duras e Regras Operacionais
+
+- **Git:** nunca dê push direto na `main` e nunca execute `gh pr merge` (o autor revisa e faz merge).
+- **Integridade de testes:** nunca use `.skip`, `.only`, `xit`, `test.fixme`, nem delete ou enfraqueça testes para forçar o verde.
+- **Zero papelada de processo no Git:** nunca commite `visual-qa.md`, `code-review.md`, `test-edits.md`, pastas `fix-*` nem prints de PR.
+- **CI/CD restrito ao deploy (`main` → `production` → Railway):** `.github/workflows/deploy-production.yml` dispara somente em `push` na branch `production` (ou `workflow_dispatch`), sem rodar em PRs nem em push na `main`. Após o CI passar verde na `production`, o Railway (**Wait for CI**) faz build e deploy via `railway.json` + `Dockerfile.railway`.
+- **Planejamento vivo:** ao adicionar, remover, dividir ou replanejar tarefas, estimativas ou prazos, atualize a issue mãe (`#9`) e as subissues correspondentes antes ou junto da mudança.
+- **Visibilidade:** mantenha o repositório privado até a conclusão do planejamento e confirmação explícita do autor para Go Public.
+- **Calendário:** prazos consideram apenas dias úteis (sem fins de semana nem feriados) e estimativas assumem desenvolvimento assistido por IA.
+
+## 5. Documentação Viva (PT-BR)
 
 Toda documentação técnica deste repositório segue padrão PT-BR (exceto exceções intencionais como `README.en.md` e `LICENSE`).
 
 | Área alterada no código | Documentação a atualizar |
 |---|---|
-| `backend/src/app.ts`, `backend/src/config/`, `backend/src/services/`, `frontend/src/` | [`docs/arquitetura.md`](docs/arquitetura.md) |
+| `backend/src/app.ts`, `backend/src/config/`, `backend/src/services/`, `frontend/src/`, `Dockerfile.railway`, `railway.json`, `.github/workflows/deploy-production.yml` | [`docs/arquitetura.md`](docs/arquitetura.md) |
 | `backend/prisma/schema.prisma`, `backend/prisma/migrations/` | [`docs/dados.md`](docs/dados.md) |
 | `backend/src/routes/**`, `backend/src/config/swagger.ts` | Schemas OpenAPI/Swagger das rotas (servidos em `/docs`) |
-| `Dockerfile.railway`, `railway.json`, `.github/workflows/deploy-production.yml` | [`docs/DEPLOY_RAILWAY.md`](docs/DEPLOY_RAILWAY.md) |
 
 - **Ao entregar feature ou mudança arquitetural:** atualize no mesmo PR os documentos mapeados acima (e o schema Swagger/OpenAPI ao criar ou alterar rota).
 - **Manutenção contínua:** se notar divergência entre documentação e código durante qualquer tarefa, corrija o documento junto.

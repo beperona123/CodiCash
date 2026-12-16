@@ -73,10 +73,15 @@ export const getBalanceDataGrowth = (
     "Dez",
   ];
 
-  const totals = Object.entries(monthlySales).map(([monthYear, totalSales]) => {
+  const allMonths = Array.from(
+    new Set([...Object.keys(monthlySales), ...Object.keys(monthlyExpenses)]),
+  );
+
+  const totals = allMonths.map((monthYear) => {
     const [year, month] = monthYear.split("-");
 
     const monthName = monthNames[parseInt(month) - 1];
+    const totalSales = monthlySales[monthYear] || 0;
     const totalExpenses = monthlyExpenses[monthYear] || 0;
 
     return {
