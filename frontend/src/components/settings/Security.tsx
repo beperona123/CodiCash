@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import api from "../../api/axios-client.ts";
 import { Formik, Form, Field } from "formik";
 import { Eye, EyeClosed, Lock } from "lucide-react";
+import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 const newPasswordSchema = Yup.object().shape({
   password: Yup.string()
     .min(6, "A senha deve ter pelo menos 6 caracteres")
@@ -26,6 +27,7 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
   const [twoFactor, setTwoFactor] = useState(user?.two_factor_enabled ?? false);
   const [step, setStep] = useState(0);
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const { demoMode } = useDemoStatus();
 
   useEffect(() => {
     if (user) {
@@ -41,6 +43,7 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
     setShowPassword(!showPassword);
   };
   const handleSubmitPreviousPassword = async (values: { password: string }) => {
+    if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken") || null;
       if (!token) {
@@ -74,6 +77,7 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
   };
 
   const handleSubmitNewPassword = async (values: { password: string }) => {
+    if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken") || null;
       if (!token) {
@@ -96,9 +100,11 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
   };
 
   async function beginResetPassword() {
+    if (demoMode) return;
     setStep(1);
   }
   async function updateTwoFactorAuthSettings() {
+    if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken");
       if (!token) {
@@ -135,19 +141,25 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
         label="Autenticação de dois fatores"
         isOn={twoFactor}
         onToggle={() => updateTwoFactorAuthSettings()}
+        disabled={demoMode}
+        disabledReason={DEMO_DISABLED_MESSAGE}
       />
-      {step == 0 && (
+      {(step == 0 || demoMode) && (
         <div className="mt-4">
           <button
+            type="button"
+            disabled={demoMode}
+            title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
             onClick={() => beginResetPassword()}
-            className=" cursor-pointer bg-[#da974e] hover:bg-[#D9A94E] text-[#101828] font-bold py-2 px-4 rounded transition duration-200"
+            className="cursor-pointer bg-[#da974e] hover:bg-[#D9A94E] text-[#101828] font-bold py-2 px-4 rounded transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#da974e]"
           >
             Alterar Senha
           </button>
+          {demoMode && <p className="mt-2 text-xs text-amber-300/80">{DEMO_DISABLED_MESSAGE}</p>}
         </div>
       )}
 
-      {step == 1 && (
+      {!demoMode && step == 1 && (
         <Formik
           initialValues={{
             password: "",
@@ -208,7 +220,7 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
           )}
         </Formik>
       )}
-      {step == 2 && (
+      {!demoMode && step == 2 && (
         <Formik
           initialValues={{
             password: "",

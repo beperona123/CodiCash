@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios-client";
 
+export const DEMO_DISABLED_MESSAGE = "Ação indisponível no modo demonstração.";
+
 export interface DemoStatus {
   demoMode: boolean;
   demoCredentials?: {

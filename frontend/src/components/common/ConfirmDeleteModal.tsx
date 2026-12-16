@@ -5,6 +5,8 @@ interface ConfirmDeleteModalProps {
   onConfirm: () => void;
   title?: string;
   text?: string;
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
 export const ConfirmDeleteModal = ({
@@ -12,6 +14,8 @@ export const ConfirmDeleteModal = ({
   onConfirm,
   title,
   text,
+  disabled = false,
+  disabledReason,
 }: ConfirmDeleteModalProps) => {
   const swalWithBootstrapButtons = Swal.mixin({
     customClass: {
@@ -24,6 +28,7 @@ export const ConfirmDeleteModal = ({
   });
 
   const handleDeleteClick = () => {
+    if (disabled) return;
     swalWithBootstrapButtons
       .fire({
         background: "#363636",
@@ -58,5 +63,15 @@ export const ConfirmDeleteModal = ({
       });
   };
 
-  return <button onClick={handleDeleteClick}>{children}</button>;
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      title={disabled ? disabledReason : undefined}
+      onClick={handleDeleteClick}
+      className={disabled ? "cursor-not-allowed opacity-50" : undefined}
+    >
+      {children}
+    </button>
+  );
 };

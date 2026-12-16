@@ -6,6 +6,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { isAxiosError } from "axios";
+import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
 const validationSchema = Yup.object().shape({
   email: Yup.string().email("E-mail inválido").required("O email é obrigatório"),
@@ -13,8 +14,10 @@ const validationSchema = Yup.object().shape({
 
 export const ForgotPasswordForm = () => {
   const navigate = useNavigate();
+  const { demoMode } = useDemoStatus();
 
   const handleSubmitEmail = async (values: { email: string }) => {
+    if (demoMode) return;
     try {
       const response = await api.post("/auth/verify_email", {
         email: values.email,
@@ -59,6 +62,12 @@ export const ForgotPasswordForm = () => {
               Digite seu email para enviarmos o código de recuperação!
             </h3>
 
+            {demoMode && (
+              <div className="w-full rounded-lg border border-amber-500/40 bg-amber-950/40 p-3 text-center text-xs text-amber-100">
+                {DEMO_DISABLED_MESSAGE} A recuperação de senha por e-mail está bloqueada.
+              </div>
+            )}
+
             {/* Código */}
             <div className="flex flex-col justify-center gap-[20px] items-start w-full">
               <div className="flex justify-center items-start gap-[20px] w-full">
@@ -95,7 +104,9 @@ export const ForgotPasswordForm = () => {
             </div>
             <button
               type="submit"
-              className="w-full cursor-pointer py-2 mt-3 bg-[#429f8d] hover:bg-[#33746f] text-white rounded-md  transition duration-200"
+              disabled={demoMode}
+              title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
+              className="w-full cursor-pointer py-2 mt-3 bg-[#429f8d] hover:bg-[#33746f] text-white rounded-md transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#429f8d]"
             >
               Enviar Código
             </button>
