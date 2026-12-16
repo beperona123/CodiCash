@@ -20,3 +20,18 @@ Toda mudança de planejamento (neste arquivo ou no planejamento geral) deve atua
 - **Planejamento vivo**: ao adicionar, remover, dividir ou replanejar tarefas, estimativas ou prazos, atualize a issue mãe (`#9`) e as subissues correspondentes antes ou junto da mudança.
 - **Visibilidade**: mantenha o repositório privado até a conclusão do planejamento e confirmação explícita do autor para Go Public.
 - **Calendário**: prazos consideram apenas dias úteis (sem fins de semana nem feriados) e estimativas assumem desenvolvimento assistido por IA.
+
+## Documentação Viva (PT-BR)
+
+Toda documentação técnica deste repositório segue padrão PT-BR (exceto exceções intencionais como `README.en.md` e `LICENSE`).
+
+| Área alterada no código | Documentação a atualizar |
+|---|---|
+| `backend/src/app.ts`, `backend/src/config/`, `backend/src/services/`, `frontend/src/` | [`docs/arquitetura.md`](docs/arquitetura.md) |
+| `backend/prisma/schema.prisma`, `backend/prisma/migrations/` | [`docs/dados.md`](docs/dados.md) |
+| `backend/src/routes/**`, `backend/src/config/swagger.ts` | Schemas OpenAPI/Swagger das rotas (servidos em `/docs`) |
+| `Dockerfile.railway`, `railway.json`, `.github/workflows/deploy-production.yml` | [`docs/DEPLOY_RAILWAY.md`](docs/DEPLOY_RAILWAY.md) |
+
+- **Ao entregar feature ou mudança arquitetural:** atualize no mesmo PR os documentos mapeados acima (e o schema Swagger/OpenAPI ao criar ou alterar rota).
+- **Manutenção contínua:** se notar divergência entre documentação e código durante qualquer tarefa, corrija o documento junto.
+- **Sem excesso de arquivos:** mantenha a documentação agrupada por domínio em `docs/`; não crie um `.md` por rota ou tabela.

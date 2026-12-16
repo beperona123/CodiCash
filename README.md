@@ -1,195 +1,145 @@
-# 💸 Codi Cash — Sistema de Gestão Financeira (Frontend + API)
+<div align="center">
 
-Sistema completo de controle financeiro desenvolvido para as unidades da **Codi Academy**, composto por:
+![CodiCash](docs/media/banner.jpg)
 
-- **Frontend Web** (React + Vite)
-- **API Backend** (Fastify + Prisma + PostgreSQL)
+**Aplicação full-stack de gestão financeira para acompanhar vendas, despesas e indicadores em tempo real.**
 
-O sistema permite cadastro e gestão de vendas, despesas, usuários, indicadores financeiros e integrações (Discord OAuth).
+**Português** | [English](README.en.md)
 
-# 🧩 Estrutura do Projeto
+![Fastify](https://img.shields.io/badge/Fastify-API%20REST-429f8d?style=flat-square&logo=fastify&logoColor=429f8d&labelColor=0b1220)
+![React](https://img.shields.io/badge/React-interface%20web-429f8d?style=flat-square&logo=react&logoColor=429f8d&labelColor=0b1220)
+![TypeScript](https://img.shields.io/badge/TypeScript-linguagem-429f8d?style=flat-square&logo=typescript&logoColor=429f8d&labelColor=0b1220)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-banco-429f8d?style=flat-square&logo=postgresql&logoColor=429f8d&labelColor=0b1220)
+![Plataforma](https://img.shields.io/badge/plataforma-Web-da974e?style=flat-square&labelColor=0b1220)
+![Tipo](https://img.shields.io/badge/tipo-gest%C3%A3o%20financeira-da974e?style=flat-square&labelColor=0b1220)
 
-`challenge-7-backend-terca-noite/  │── backend/      → API Fastify + Prisma + PostgreSQL  │── frontend/     → Interface Web React + Vite`
+[**Abrir demonstração**](https://codicash-production.up.railway.app/) · [Arquitetura](#arquitetura) · [Decisões técnicas](#decisões-técnicas) · [Documentação](#documentação)
 
-# ⚙️ Tecnologias do Backend (API)
+</div>
 
-- **Fastify** (servidor HTTP rápido e tipado)
-- **TypeScript**
-- **Prisma ORM**
-- **PostgreSQL**
-- **Zod** (validação do schema de ambiente e inputs)
-- **Vitest** (testes)
-- **Supertest** (testes HTTP)
-- **bcrypt** (hash de senha)
-- **jsonwebtoken** (sessions e refresh tokens)
-- **dotenv** (gestão de variáveis de ambiente)
-- **nodemailer** (envio de emails — recuperação de senha)
-- **tsx** (execução TS sem build)
-- **Docker Compose** (banco de dados)
-- **ESLint + Prettier**
+## Índice
 
-# 💻 Tecnologias do Frontend
+- [Sobre o projeto](#sobre-o-projeto)
+- [Galeria](#galeria)
+- [Principais sistemas](#principais-sistemas)
+- [Como usar](#como-usar)
+- [Arquitetura](#arquitetura)
+- [Decisões técnicas](#decisões-técnicas)
+- [Rodar localmente](#rodar-localmente)
+- [Documentação](#documentação)
+- [Licença](#licença)
 
-- **ReactJS**
-- **TypeScript**
-- **TailwindCSS**
-- **Formik** + **Yup**
-- **Framer Motion**
-- **Lucide React**
-- **React Router DOM**
-- **Recharts**
-- **React Toastify**
-- **SweetAlert2**
-- **Shadcn**
-- **Vite**
+## Sobre o projeto
 
-# 📋 Funcionalidades Principais
+**CodiCash** é uma aplicação web full-stack de controle financeiro para unidades de ensino, construída em TypeScript com API em Fastify, Prisma e PostgreSQL e painel em React, disponível em [demonstração online](https://codicash-production.up.railway.app/). O sistema centraliza o cadastro de vendas e despesas, calcula automaticamente valores líquidos após deduções e apresenta indicadores e gráficos comparativos por período.
 
-### 🔹 **Frontend**
+O projeto nasceu como trabalho de conclusão do curso da Codi Academy (Challenge VII). Projetei e implementei integralmente todo o back-end da aplicação, além da posterior integração full-stack, do modo demonstração com restauração automática de dados e da publicação em produção; a interface original de front-end foi desenvolvida por outra equipe do curso (Cauan Lagrotta, Mariana Carminate, Fabiano Andrade e Pedro Claret).
 
-- Dashboard com KPIs, gráficos e resumo mensal
-- CRUD de vendas
-- CRUD de despesas
-- Filtros avançados
-- Modais, animações e UX aprimorada
+## Galeria
 
-### 🔹 **Backend**
+<div align="center">
 
-- Autenticação JWT + Refresh Tokens
-- Vinculação com Discord via **Discord OAuth**
-- CRUD de usuários
-- CRUD de vendas
-- CRUD de despesas
-- Validação rigorosa com Zod
-- Envio de emails (Nodemailer)
-- Seed automático de dados
-- Testes automatizados (Vitest + Supertest)
-- Migrations e schema garantidos pelo Prisma
+<img src="docs/media/demo-interacao.gif" width="100%" alt="Navegação pela demonstração do CodiCash entre o dashboard, vendas, cadastro de nova venda e despesas">
 
-# 🧪 Testes (Backend)
+<img src="docs/media/01-dashboard.jpg" width="49%" alt="Dashboard principal com indicadores financeiros e cursos mais vendidos"> <img src="docs/media/02-graficos.jpg" width="49%" alt="Gráficos comparativos de receitas e despesas por período">
+<img src="docs/media/03-vendas.jpg" width="49%" alt="Módulo de vendas com totalizadores, filtros e lista paginada"> <img src="docs/media/04-despesas.jpg" width="49%" alt="Módulo de despesas com categorias fixas e variáveis e status de pagamento">
 
-Para rodar todos os testes do backend:
+</div>
 
-`npm run test`
+## Principais sistemas
 
-Os testes utilizam:
+- **Painel de indicadores:** consolida faturamento, despesas, balanço e ticket médio com filtros de período predefinidos ou personalizados e gráficos comparativos.
+- **Gestão de vendas:** permite cadastrar, editar, filtrar por modalidade (presencial ou online) e excluir vendas, calculando descontos, impostos, comissões e taxas de cartão no servidor.
+- **Gestão de despesas:** organiza despesas fixas e variáveis com data de vencimento, acompanhamento de status (pago ou pendente) e busca por descrição.
+- **Autenticação e segurança:** protege o acesso com sessões por token, renovação revogável em cookie e autenticação em dois fatores opcional.
+  - verificação de conta e recuperação de senha por e-mail
+  - limitação de taxa por minuto para conter abuso nas rotas da API
+- **Integração com Discord:** vincula a conta via OAuth2 e envia resumos financeiros periódicos por bot ou e-mail conforme a preferência do usuário.
+- **Modo demonstração:** libera acesso em um clique com dados fictícios, bloqueia mutações destrutivas ou integrações externas e restaura o ambiente automaticamente a cada seis horas ou sob demanda.
+- **Documentação interativa da API:** expõe todas as rotas, esquemas de entrada e respostas em uma interface Swagger servida pela própria aplicação.
 
-- Vitest
-- Supertest
-- Ambiente .env.test carregado automaticamente
+## Como usar
 
-# 📦 Como Rodar o Projeto Localmente
+Acesse a [demonstração online](https://codicash-production.up.railway.app/) em qualquer navegador e clique em **Entrar como Admin Demo (1 clique)** na tela inicial. Você pode consultar o painel, filtrar gráficos, criar, editar e excluir vendas ou despesas fictícias e clicar em **Restaurar dados** no topo sempre que quiser voltar ao estado inicial.
 
-## 1️⃣ Clonar o repositório
+Para explorar o contrato interativo da API, abra [`/docs`](https://codicash-production.up.railway.app/docs) diretamente no navegador.
 
-`git clone https://github.com/codiacademy/challenge-7-backend-terca-noite.git  cd challenge-7-backend-terca-noite`
+## Arquitetura
 
-# 🖥️ Rodando o FRONTEND
+A aplicação separa a interface web em React da API REST em Fastify conectada ao PostgreSQL via Prisma, e em produção um único contêiner serve tanto a interface compilada quanto os endpoints da API.
 
-`cd frontend  npm install  npm run dev`
+### Como os sistemas conversam
 
-Acesse em:
+```mermaid
+flowchart LR
+    Usuario["Navegador"]
+    Discord["Discord"]
+    Email["Servidor de e-mail"]
 
-👉 [http://localhost:5173](http://localhost:5173)
+    subgraph NUCLEO["CodiCash"]
+        Interface["Painel web"]
+        API["API e autenticação"]
+        Demo["Modo demonstração"]
+        Rotinas["Alertas agendados"]
+    end
 
-# 🛠️ Rodando o BACKEND
+    Banco[("Banco relacional")]
 
-### 1\. Entre na pasta backend
+    Usuario -->|"usa o painel"| Interface
+    Interface -->|"requisições"| API
+    API -->|"protege e restaura"| Demo
+    API -->|"lê e grava"| Banco
+    Rotinas -->|"consulta resumos"| Banco
+    API -->|"vínculo e alertas"| Discord
+    API -->|"códigos e resumos"| Email
+```
 
-`cd backend`
+## Decisões técnicas
 
-## 2\. Instale as dependência do Backend
-
-`npm install`
-
-## 3\. Criar arquivos .env e .env.local
-
-Copie **o conteúdo inteiro de .env.example** para **ambos**:
-
-- .env
-- .env.local
-
-Substitua todos os valores do .env e .env.local com os fornecidos externamente (Entrar em contato com bernardo.perona@gmail.com ou 11999030976)
-
-### No .env (modo Docker / servidor)
-
-Não altere nada.
-
-`DATABASE_URL="postgresql://codi_user:codi_password@db:5432/codi_db"`
-
-### No .env.local (modo desenvolvimento local)
-
-Troque db por localhost:
-
-`DATABASE_URL="postgresql://codi_user:codi_password@localhost:5432/codi_db"`
-
-O resto permanece igual.
-
-## 4\. Subir o banco (Docker)
-
-`docker compose up -d db`
-
-Certifique-se que o container está rodando:
-
-`docker ps`
-
-## 5\. Gerar Prisma Client
-
-`npm run prisma:generate`
-
-## 6\. Aplicar migrations
-
-`npm run prisma:migrate`
-
-Isso criará as tabelas e deixará o schema sincronizado.
-
-## 7\. Rodar a API
-
-Modo local:
-
-`npm run dev`
-
-A rota base será:
-
-👉 [http://localhost:3000](http://localhost:3000)
-
-## 8\. Rodar testes (opcional)
-
-`npm run test`
-
-# 📃 Para Testar: Usuário de Teste
-
-- login: john.doe@gmail.com
-- senha: 12345678
-
-
-# 📑 Requisitos Atendidos
-
-- CRUD completo de despesas e vendas
-- Autenticação JWT segura
-- Compatível com frontend Codi Cash
-- Banco sincronizado com Prisma
-- Testes automatizados
-- Integração com Discord OAuth
-- Validação forte com Zod
-- Documentação e organização
-
-# 📝 Licença
-
-Projeto desenvolvido para fins educacionais no **Challenge VII — Codi Academy**.
-
-# 👨‍💻 Autoria
-
-Time original do frontend:
-
-- [Cauan Lagrotta](https://www.linkedin.com/in/cauan-silva-lagrotta/)
-- [Mariana Carminate](https://www.linkedin.com/in/mariana-santos-carminate-0a0893133/)
-- [Fabiano Andrade](https://www.linkedin.com/in/fabiano-andrade-13118475/)
-- [Pedro Claret](https://www.linkedin.com/in/pedroclaret/)
-
-Time original do backend:
-
-- [Bernardo Gará Perona](linkedin.com/in/bernardogaraperona?originalSubdomain=br)
-- [Pedro Henrique da Silveira Silva]
-- [Luiz Guilherme de Rezende]
-- [Gabriel]
+- **Empacotamento em serviço único na produção:** a própria API serve os arquivos estáticos da interface quando compilada para nuvem, eliminando problemas de origem cruzada e reduzindo o custo de hospedagem para um único contêiner.
+- **Modo demonstração seguro no servidor:** regras de interceptação bloqueiam alterações de conta e disparos externos antes mesmo de alcançar os manipuladores das rotas, mantendo o ambiente público utilizável sem risco de abuso.
+- **Restauração preguiçosa com teto de registros:** os dados fictícios são renovados sob demanda no login ou após seis horas e há limite de registros por usuário de demonstração, evitando crescimento descontrolado do banco gratuito.
+- **Contrato da API acoplado às rotas:** cada endpoint declara seu próprio esquema de entrada, saída e autenticação para alimentar o Swagger automaticamente, reduzindo divergência entre documentação e código.
+- **Validação estrita na inicialização:** todas as variáveis de ambiente e entradas externas passam por validação de esquema antes de o servidor aceitar tráfego, falhando cedo quando falta configuração.
+- **Cálculo financeiro centralizado na API:** deduções de desconto, imposto, comissão e taxa de cartão são consolidadas no servidor com precisão decimal no banco, evitando discrepâncias entre o que a tela exibe e o que fica gravado.
+
+## Rodar localmente
+
+1. Clone o repositório:
+   ```bash
+   git clone https://github.com/beperona123/CodiCash.git
+   cd CodiCash
+   ```
+2. Configure o back-end copiando `backend/.env.example` para `backend/.env` e `backend/.env.local`, depois suba o PostgreSQL e a API:
+   ```bash
+   docker compose up -d db
+   cd backend
+   npm install
+   npm run prisma:generate
+   npm run prisma:migrate
+   npm run dev
+   ```
+3. Em outro terminal, configure `frontend/.env` a partir de `frontend/.env.example` e inicie a interface web:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+4. Acesse a interface em `http://localhost:5173` e a documentação Swagger em `http://localhost:3000/docs`.
+
+## Documentação
+
+A documentação técnica em `docs/` foi estruturada diretamente a partir do código-fonte e do esquema do banco de dados, mantendo um mapa vivo no repositório para acompanhar novas alterações.
+
+| Documento | Descrição |
+| --- | --- |
+| [Arquitetura](docs/arquitetura.md) | Componentes do sistema, divisão entre back-end e front-end, segurança e modo demonstração. |
+| [Modelo de dados](docs/dados.md) | Entidades do banco relacional, relacionamentos, enumerações e migrações. |
+| [Deploy na Railway](docs/DEPLOY_RAILWAY.md) | Passo a passo da publicação em serviço único com banco gratuito e variáveis de ambiente. |
+| [Swagger da API](https://codicash-production.up.railway.app/docs) | Referência interativa de todos os endpoints, parâmetros e respostas da API. |
+
+A suíte automatizada do back-end executa testes de integração HTTP contra um banco PostgreSQL de teste, validando fluxos de autenticação, CRUD de vendas e despesas, indicadores e guardrails do modo demonstração.
+
+## Licença
+
+Este repositório está sob a licença MIT. O texto completo está em [LICENSE](LICENSE).
