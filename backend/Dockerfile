@@ -17,6 +17,7 @@ RUN npm ci
 FROM deps AS development
 COPY prisma ./prisma
 COPY prisma.config.ts ./
+COPY src/config/database-url.ts ./src/config/database-url.ts
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" npx prisma generate
@@ -46,6 +47,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
+COPY --from=builder /app/src/config/database-url.ts ./src/config/database-url.ts
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
