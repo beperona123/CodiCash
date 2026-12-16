@@ -7,6 +7,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { isAxiosError } from "axios";
+import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
 const validationSchema = Yup.object().shape({
   code: Yup.string().min(6, "O código deve ter 6 dígitos").max(6),
@@ -21,6 +22,7 @@ const validationSchema = Yup.object().shape({
 export const ResetPasswordForm = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const { demoMode } = useDemoStatus();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -31,6 +33,7 @@ export const ResetPasswordForm = () => {
     password: string;
     confirmPassword: string;
   }) => {
+    if (demoMode) return;
     try {
       const tempToken = localStorage.getItem("tempToken");
       const response = await api.post(
@@ -85,6 +88,11 @@ export const ResetPasswordForm = () => {
             <h3 className="text-[#da974e] mb-5 text-sm">
               Digite o código enviado para seu email e redefina sua senha!
             </h3>
+            {demoMode && (
+              <div className="w-full rounded-lg border border-amber-500/40 bg-amber-950/40 p-3 text-center text-xs text-amber-100">
+                {DEMO_DISABLED_MESSAGE} A redefinição de senha está bloqueada.
+              </div>
+            )}
             <div className="flex flex-col justify-center items-start w-full h-[200px]">
               <div className="flex justify-center items-start gap-[20px] w-full">
                 <div className="flex flex-col flex-1 items-start">
@@ -188,7 +196,9 @@ export const ResetPasswordForm = () => {
 
             <button
               type="submit"
-              className="w-full cursor-pointer py-2 mt-1 bg-[#429f8d] hover:bg-[#33746f] text-white rounded-md transition duration-200"
+              disabled={demoMode}
+              title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
+              className="w-full cursor-pointer py-2 mt-1 bg-[#429f8d] hover:bg-[#33746f] text-white rounded-md transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#429f8d]"
             >
               Redefinir Senha
             </button>

@@ -4,10 +4,13 @@ import { ConfirmDeleteModal } from "../common/ConfirmDeleteModal";
 import api from "../../api/axios-client.ts";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 export const DangerZone = () => {
   const navigate = useNavigate();
+  const { demoMode } = useDemoStatus();
 
   const deleteAccount = async () => {
+    if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken") || null;
 
@@ -49,6 +52,8 @@ export const DangerZone = () => {
         Deletar sua conta significa que todos os seus dados serão perdidos permanentemente.
       </p>
       <ConfirmDeleteModal
+        disabled={demoMode}
+        disabledReason={DEMO_DISABLED_MESSAGE}
         onConfirm={() => {
           deleteAccount();
         }}
@@ -56,12 +61,14 @@ export const DangerZone = () => {
         text="Essa operação não pode ser desfeita"
       >
         <span
-          className="cursor-pointer bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded 
-          transition duration-200"
+          className={`inline-block rounded bg-red-600 px-4 py-2 font-bold text-white transition duration-200 ${
+            demoMode ? "cursor-not-allowed" : "cursor-pointer hover:bg-red-700"
+          }`}
         >
           Deletar Conta
         </span>
       </ConfirmDeleteModal>
+      {demoMode && <p className="mt-2 text-xs text-amber-300/80">{DEMO_DISABLED_MESSAGE}</p>}
     </motion.div>
   );
 };

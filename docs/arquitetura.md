@@ -82,6 +82,6 @@ Todas as rotas HTTP são registradas em `backend/src/app.ts` e documentadas via 
 - **Autenticação (`backend/src/app.ts`):** `app.authenticate` valida o header `Authorization: Bearer <token>` com `@fastify/jwt`, enquanto refresh tokens revogáveis são persistidos com hash na tabela `refreshtokens`.
 - **Rate limiting e CORS:** `@fastify/rate-limit` limita `120 req/min` globalmente fora do ambiente `test` (e `5 req/min` em `POST /demo/reset`); `@fastify/cors` aceita `ENV.CORS_ORIGIN` com `credentials: true`.
 - **Guardrails de `DEMO_MODE=true`:**
-  - Hook `onRequest` bloqueia mutações destrutivas ou integrações externas via `isDemoBlockedRequest` retornando `403`.
+  - Hook `onRequest` bloqueia mutações destrutivas ou integrações externas via `isDemoBlockedRequest` retornando `403`, e o frontend espelha esse bloqueio desabilitando visualmente os controles correspondentes (login, cadastro, recuperação de senha e configurações) com aviso explicativo.
   - Hook `preHandler` dispara *lazy reset* no login da conta demo (`ensureDemoDataReady`) e impõe teto configurável de registros (`DEMO_MAX_RECORDS`, padrão `150`) na criação de vendas e despesas.
 - **Fallback SPA em serviço único:** quando `STATIC_FRONTEND_DIR` está presente, o Fastify serve o build do Vite e redireciona rotas SPA (exceto prefixos `/docs`, `/health`, `/demo/`, `/users/`, `/sales/`, `/expenses/`, `/overview/`, `/auth/`, `/2fa/`) para `index.html`.

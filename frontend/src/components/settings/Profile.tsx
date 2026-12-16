@@ -8,6 +8,7 @@ import api from "../../api/axios-client.ts";
 import { toast } from "react-toastify";
 import { Mail } from "lucide-react";
 import { Phone } from "lucide-react";
+import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
 // formata telefone no padrão (XX) XXXXX XXXX
 
@@ -44,7 +45,9 @@ const validationSchema = Yup.object().shape({
 });
 export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoading: boolean }) => {
   const [isEnabledProfileInput, setIsEnabledProfileInput] = useState<boolean>(false);
+  const { demoMode } = useDemoStatus();
   function enableProfileInput() {
+    if (demoMode) return;
     setIsEnabledProfileInput(true);
   }
   function disableProfileInput() {
@@ -56,6 +59,7 @@ export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoadi
     email: string;
     telephone: string;
   }) => {
+    if (demoMode) return;
     try {
       // envia telefone sem formatação (apenas dígitos)
       const payload: any = {};
@@ -116,7 +120,7 @@ export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoadi
           <p className="text-gray-400">{user.telephone}</p>
         </div>
       </div>
-      {isEnabledProfileInput && (
+      {!demoMode && isEnabledProfileInput && (
         <div className="mb-6">
           <Formik
             initialValues={{
@@ -255,13 +259,19 @@ export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoadi
           </Formik>
         </div>
       )}
-      {!isEnabledProfileInput && (
-        <button
-          onClick={() => enableProfileInput()}
-          className="cursor-pointer bg-[#da974e] hover:bg-[#D9A94E] text-[#101828] font-bold py-2 px-4 rounded transition duration-200 w-full sm:w-auto"
-        >
-          Editar Perfil
-        </button>
+      {(!isEnabledProfileInput || demoMode) && (
+        <div>
+          <button
+            type="button"
+            disabled={demoMode}
+            title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
+            onClick={() => enableProfileInput()}
+            className="cursor-pointer bg-[#da974e] hover:bg-[#D9A94E] text-[#101828] font-bold py-2 px-4 rounded transition duration-200 w-full sm:w-auto disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#da974e]"
+          >
+            Editar Perfil
+          </button>
+          {demoMode && <p className="mt-2 text-xs text-amber-300/80">{DEMO_DISABLED_MESSAGE}</p>}
+        </div>
       )}
     </SettingSection>
   );

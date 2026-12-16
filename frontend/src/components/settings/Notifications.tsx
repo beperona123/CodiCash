@@ -5,6 +5,7 @@ import { ToggleSwitch } from "./ToggleSwitch";
 import { ProfileConfigsType } from "../../types/types";
 import api from "../../api/axios-client.ts";
 import discordIcon from "../../assets/Discord-Symbol-Blurple.png";
+import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 export const Notifications = ({
   user,
   isLoading,
@@ -17,6 +18,7 @@ export const Notifications = ({
     discord: user?.notification_discord_enabled ?? false,
   });
   const [isDiscordConnected, setIsDiscordConnected] = useState<boolean>(false);
+  const { demoMode } = useDemoStatus();
 
   useEffect(() => {
     if (!user) return;
@@ -27,6 +29,7 @@ export const Notifications = ({
   }, [user]);
 
   async function linkDiscordAccount() {
+    if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken");
       if (!token) {
@@ -52,6 +55,7 @@ export const Notifications = ({
   }
 
   async function unlinkDiscordAccount() {
+    if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken");
       if (!token) {
@@ -76,6 +80,7 @@ export const Notifications = ({
   }
 
   async function updateDiscordNotificationSettings() {
+    if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken");
       if (!token) {
@@ -107,6 +112,7 @@ export const Notifications = ({
   }
 
   async function updateEmailNotificationSettings() {
+    if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken");
       if (!token) {
@@ -184,6 +190,8 @@ export const Notifications = ({
         label="Notificações por email"
         isOn={notifications.email}
         onToggle={() => updateEmailNotificationSettings()}
+        disabled={demoMode}
+        disabledReason={DEMO_DISABLED_MESSAGE}
       />
       {isDiscordConnected ? (
         <div className="w-full">
@@ -191,25 +199,35 @@ export const Notifications = ({
             label="Notificações por Discord"
             isOn={notifications.discord}
             onToggle={() => updateDiscordNotificationSettings()}
+            disabled={demoMode}
+            disabledReason={DEMO_DISABLED_MESSAGE}
           />
           <button
+            type="button"
+            disabled={demoMode}
+            title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
             onClick={unlinkDiscordAccount}
-            className="flex flex-col lg:flex-row gap-[10px] w-[100%] lg:w-[42%] justify-start items-center bg-red-900 px-[20px] py-[15px] rounded-xl cursor-pointer hover:bg-gray-600 transition-colors duration-700"
+            className="flex flex-col lg:flex-row gap-[10px] w-[100%] lg:w-[42%] justify-start items-center bg-red-900 px-[20px] py-[15px] rounded-xl cursor-pointer hover:bg-gray-600 transition-colors duration-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-900"
           >
             <span className="text-left ">Desvincule sua conta do Discord</span>
             <img className="h-[24px] lg:h-[30px]  right-[6%]" src={discordIcon}></img>
           </button>
+          {demoMode && <p className="mt-2 text-xs text-amber-300/80">{DEMO_DISABLED_MESSAGE}</p>}
         </div>
       ) : (
         <div className="w-full ">
           <h2 className="text-gray-300 mb-[20px]">Notificações por Discord</h2>
           <button
+            type="button"
+            disabled={demoMode}
+            title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
             onClick={linkDiscordAccount}
-            className="gap-[10px] flex flex-col lg:flex-row w-[100%] lg:w-[38%] justify-start items-center bg-gray-900 px-[20px] py-[15px] rounded-xl cursor-pointer hover:bg-gray-600 transition-colors duration-700"
+            className="gap-[10px] flex flex-col lg:flex-row w-[100%] lg:w-[38%] justify-start items-center bg-gray-900 px-[20px] py-[15px] rounded-xl cursor-pointer hover:bg-gray-600 transition-colors duration-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-gray-900"
           >
             <span className="max-w-[80%]">Vincule sua conta do Discord</span>
             <img className="h-[24px] lg:h-[30px]" src={discordIcon}></img>
           </button>
+          {demoMode && <p className="mt-2 text-xs text-amber-300/80">{DEMO_DISABLED_MESSAGE}</p>}
         </div>
       )}
     </SettingSection>

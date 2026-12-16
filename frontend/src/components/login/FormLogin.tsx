@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useDemoStatus } from "../../hooks/useDemoStatus";
+import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
 const validationSchema = Yup.object().shape({
   email: Yup.string().email("E-mail inválido").required("O email é obrigatório"),
@@ -67,114 +67,123 @@ export const LoginForm = () => {
   };
 
   return (
-    <div className="p-[20px]">
+    <div className="w-full">
       <Formik
         initialValues={{ email: "", password: "" }}
         validationSchema={validationSchema}
         onSubmit={handleSubmitLogin}
       >
         {({ errors, touched }) => (
-          <Form className="min-w-full max-w-md space-y-4 rounded-lg bg-gray-950 px-15 py-5">
+          <Form className="w-full space-y-4 rounded-xl border border-gray-800/80 bg-gray-950/95 px-5 py-6 shadow-xl sm:px-8 sm:py-7">
             <div>
-              <h2 className="text-[#da974e] mb-10 text-2xl font-bold text-center">Login</h2>
+              <h2 className="mb-6 text-center text-2xl font-bold text-[#da974e] sm:mb-8">Login</h2>
 
               <div className="relative">
                 <div className="relative">
                   <Field
+                    id="login-email"
                     type="email"
                     name="email"
                     placeholder=""
-                    className={`peer w-full py-3 px-10 border rounded-md bg-transparent focus:outline-none ${
+                    className={`peer w-full rounded-md border bg-transparent py-3 pl-10 pr-4 focus:outline-none ${
                       errors.email && touched.email ? "border-red-500" : "border-gray-100"
                     }`}
                   />
 
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center cursor-pointer">
-                    <User />
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-gray-300">
+                    <User size={18} />
                   </div>
 
                   <label
-                    htmlFor="password"
-                    className={`absolute left-4 -top-2 text-sm font-medium transition-all duration-200 ease-in-out
-                      ${errors.password && touched.password ? "text-red-500" : "text-gray-100"}
-                         bg-gray-950 px-1
-                    `}
+                    htmlFor="login-email"
+                    className={`absolute -top-2.5 left-4 bg-gray-950 px-1 text-sm font-medium transition-all duration-200 ease-in-out ${
+                      errors.email && touched.email ? "text-red-500" : "text-gray-100"
+                    }`}
                   >
                     E-mail
                   </label>
                 </div>
                 {errors.email && touched.email && (
-                  <div className="text-red-500 text-sm mt-1">{errors.email}</div>
+                  <div className="mt-1 text-sm text-red-500">{errors.email}</div>
                 )}
               </div>
 
               <div className="relative mt-6">
                 <div className="relative">
                   <Field
+                    id="login-password"
                     type={showPassword ? "text" : "password"}
                     name="password"
                     placeholder=" "
-                    className={`peer w-full py-3 px-10 border rounded-md bg-transparent focus:outline-none ${
+                    className={`peer w-full rounded-md border bg-transparent py-3 pl-10 pr-11 focus:outline-none ${
                       errors.password && touched.password ? "border-red-500" : "border-gray-100"
                     }`}
                   />
 
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center cursor-pointer">
-                    <Lock />
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-gray-300">
+                    <Lock size={18} />
                   </div>
 
                   <label
-                    htmlFor="password"
-                    className={`absolute left-4 -top-2 text-sm font-medium transition-all duration-200 ease-in-out
-                    ${errors.password && touched.password ? "text-red-500" : "text-gray-100"}
-                     bg-gray-950 px-1
-                    `}
+                    htmlFor="login-password"
+                    className={`absolute -top-2.5 left-4 bg-gray-950 px-1 text-sm font-medium transition-all duration-200 ease-in-out ${
+                      errors.password && touched.password ? "text-red-500" : "text-gray-100"
+                    }`}
                   >
                     Senha
                   </label>
-                  <div
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                    className="absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3 text-gray-300 hover:text-white"
                     onClick={togglePasswordVisibility}
                   >
-                    {showPassword ? <Eye /> : <EyeClosed />}
-                  </div>
+                    {showPassword ? <Eye size={18} /> : <EyeClosed size={18} />}
+                  </button>
                 </div>
                 {errors.password && touched.password && (
-                  <div className="text-red-500 text-sm mt-1">{errors.password}</div>
+                  <div className="mt-1 text-sm text-red-500">{errors.password}</div>
                 )}
               </div>
             </div>
 
-            {!demoMode && (
-              <div className="flex justify-end items-center">
-                <button
-                  type="button"
-                  onClick={() => navigate("/forgotpassword")}
-                  className="text-sm cursor-pointer hover:text-gray-400"
-                >
-                  Esqueceu a senha?
-                </button>
-              </div>
-            )}
+            <div className="flex items-center justify-end">
+              <button
+                type="button"
+                disabled={demoMode}
+                title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
+                onClick={() => {
+                  if (!demoMode) navigate("/forgotpassword");
+                }}
+                className="cursor-pointer text-sm transition hover:text-gray-400 disabled:cursor-not-allowed disabled:text-gray-500 disabled:opacity-60 disabled:hover:text-gray-500"
+              >
+                Esqueceu a senha?
+              </button>
+            </div>
 
             <button
               type="submit"
-              className="w-full cursor-pointer py-2 mt-3 bg-[#429f8d] hover:bg-[#33746f] text-white rounded-md transition duration-200"
+              className="mt-2 w-full cursor-pointer rounded-md bg-[#429f8d] py-2.5 font-medium text-white transition duration-200 hover:bg-[#33746f]"
             >
               Entrar
             </button>
 
             {demoMode && demoCredentials && (
-              <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-100 space-y-2">
+              <div className="mt-4 space-y-2.5 rounded-lg border border-amber-500/40 bg-amber-950/30 p-3.5 text-xs text-amber-100">
                 <div className="flex items-center gap-1.5 font-semibold text-amber-300">
-                  <Sparkles size={14} />
+                  <Sparkles size={14} className="shrink-0" />
                   <span>Ambiente de Demonstração</span>
                 </div>
-                <p className="text-gray-300">
-                  E-mail: <code className="text-amber-200">{demoCredentials.email}</code>
-                  <br />
-                  Senha: <code className="text-amber-200">{demoCredentials.password}</code>
-                </p>
+                <div className="space-y-1 text-gray-300">
+                  <p className="break-words">
+                    E-mail:{" "}
+                    <code className="break-all text-amber-200">{demoCredentials.email}</code>
+                  </p>
+                  <p className="break-words">
+                    Senha:{" "}
+                    <code className="break-all text-amber-200">{demoCredentials.password}</code>
+                  </p>
+                </div>
                 <button
                   type="button"
                   disabled={isDemoLoggingIn}
@@ -183,28 +192,35 @@ export const LoginForm = () => {
                     await handleSubmitLogin(demoCredentials);
                     setIsDemoLoggingIn(false);
                   }}
-                  className="w-full cursor-pointer rounded-md bg-[#da974e] py-2 text-sm font-semibold text-gray-950 transition hover:bg-[#c8863f] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full cursor-pointer whitespace-normal rounded-md bg-[#da974e] px-3 py-2.5 text-center text-sm font-semibold leading-snug text-gray-950 transition hover:bg-[#c8863f] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isDemoLoggingIn ? "Entrando na demo..." : "Entrar como Admin Demo (1 clique)"}
                 </button>
               </div>
             )}
 
-            {demoMode ? (
-              <p className="text-center text-xs text-gray-400">
-                Cadastro de novas contas e alteração de senha ficam desabilitados na demonstração.
-              </p>
-            ) : (
-              <p>
+            <div className="space-y-1.5 pt-1 text-center text-sm">
+              <p className="text-gray-300">
                 Ainda não possui uma conta?{" "}
-                <span
-                  className="text-[#da974e] cursor-pointer underline"
-                  onClick={() => navigate("/signup")}
+                <button
+                  type="button"
+                  disabled={demoMode}
+                  title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
+                  onClick={() => {
+                    if (!demoMode) navigate("/signup");
+                  }}
+                  className="cursor-pointer text-[#da974e] underline disabled:cursor-not-allowed disabled:text-gray-500 disabled:no-underline disabled:opacity-60"
                 >
                   Clique aqui
-                </span>
+                </button>
               </p>
-            )}
+              {demoMode && (
+                <p className="text-xs text-amber-300/80">
+                  {DEMO_DISABLED_MESSAGE} Cadastro de novas contas e recuperação de senha ficam
+                  bloqueados.
+                </p>
+              )}
+            </div>
           </Form>
         )}
       </Formik>

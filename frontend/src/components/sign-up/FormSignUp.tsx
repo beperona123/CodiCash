@@ -7,6 +7,7 @@ import { isAxiosError } from "axios";
 import api from "../../api/axios-client.ts";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
 const validationSchema = Yup.object().shape({
   fullName: Yup.string()
@@ -32,6 +33,7 @@ const validationSchema = Yup.object().shape({
 export const SignUpForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const { demoMode } = useDemoStatus();
 
   // remove parênteses/espacos/traços deixando só dígitos
   const unformatPhone = (value: string) => (value || "").replace(/\D/g, "");
@@ -46,6 +48,7 @@ export const SignUpForm = () => {
     telephone: string;
     password: string;
   }) => {
+    if (demoMode) return;
     try {
       // envia telefone sem formatação (apenas dígitos)
       const payload = { ...values, telephone: unformatPhone(values.telephone) };
@@ -85,6 +88,12 @@ export const SignUpForm = () => {
         {({ errors, touched }) => (
           <Form className="flex flex-col justify-center items-center min-w-full max-w-[50vw] space-y-4 rounded-lg bg-gray-950 px-[15px] py-5">
             <h2 className="text-[#da974e] mb-5 text-2xl font-bold">Criar Conta</h2>
+
+            {demoMode && (
+              <div className="w-full rounded-lg border border-amber-500/40 bg-amber-950/40 p-3 text-center text-xs text-amber-100">
+                {DEMO_DISABLED_MESSAGE} O cadastro de novas contas está bloqueado.
+              </div>
+            )}
 
             <div className="flex flex-col justify-center items-start w-full">
               <div className="flex justify-center items-start gap-[5px] md:gap-[20px] w-full flex-col md:flex-row">
@@ -265,7 +274,9 @@ export const SignUpForm = () => {
 
             <button
               type="submit"
-              className="w-full cursor-pointer py-2  bg-[#429f8d] hover:bg-[#33746f] text-black rounded-md transition duration-200"
+              disabled={demoMode}
+              title={demoMode ? DEMO_DISABLED_MESSAGE : undefined}
+              className="w-full cursor-pointer py-2 bg-[#429f8d] hover:bg-[#33746f] text-black rounded-md transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#429f8d]"
             >
               Criar Conta
             </button>
