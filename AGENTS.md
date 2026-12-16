@@ -18,13 +18,21 @@ Toda mudança de planejamento (neste arquivo ou no planejamento geral) deve atua
 
 ## 1. Intake (classifique antes de tocar em qualquer arquivo)
 
-| Modo | Exemplos | Branch | TDD | Code Review + Gate |
+| Modo | Exemplos | Isolamento (Worktree + Branch) | TDD | Code Review + Gate |
 |---|---|---|---|---|
-| **1. Feature / Plano** | Nova funcionalidade, regra de negócio, mudança estrutural | `agent/<slug>` (1 branch / 1 PR por subissue) | Sim (Red → Green → Refactor) | Sim |
-| **2. Fix / Ajuste** | Bug fix, regressão, ajuste visual/copy | `agent/<slug>` | Bug: teste de regressão falhando antes. Copy/trivial: não | Sim |
-| **3. Exploração / Dúvida** | Pesquisa, auditoria, pergunta | Nenhuma | Não | Não |
+| **1. Feature / Plano** | Nova funcionalidade, regra de negócio, mudança estrutural | Worktree próprio + branch `agent/<slug>` (nunca editar na `main`; 1 branch / 1 PR por subissue) | Sim (Red → Green → Refactor) | Sim |
+| **2. Fix / Ajuste** | Bug fix, regressão, ajuste visual/copy | Worktree próprio + branch `agent/<slug>` (nunca editar na `main`) | Bug: teste de regressão falhando antes. Copy/trivial: não | Sim |
+| **3. Exploração / Dúvida** | Pesquisa, auditoria, pergunta | Nenhum (somente leitura) | Não | Não |
 
 - *Exceção histórica aprovada pelo autor (09/12/2026)*: as subissues `#1`, `#2` e `#3` foram consolidadas em `fix/go-public-sub-issues`. As demais seguem 1 branch / 1 PR por subissue.
+
+### Worktree, Branch e PRs Empilhados (Stacking)
+
+- **Nunca edite código diretamente na `main`** nem misture alterações não relacionadas no checkout principal.
+- **Isolamento por frente de trabalho:** use um worktree isolado + branch própria (`agent/<slug>`) para cada frente (ex.: `git worktree add -b agent/<slug> ../CodiCash-wt-<slug> main`).
+- **Mudanças sequenciais no mesmo worktree:** permitido implementar várias mudanças coerentes em sequência no mesmo worktree, desde que **todas** passem por TDD, Code Review independente e PR Gate final.
+- **Stacked PRs (PRs empilhados):** quando uma entrega crescer ou tiver partes semanticamente independentes (ex.: base/refatoração → feature → ajuste final), encadeie branches (`agent/<parte-1>` a partir de `main`, `agent/<parte-2>` a partir de `agent/<parte-1>`) e abra PRs apontando para a branch anterior (`--base agent/<parte-1>`) para manter entregas pequenas e semanticamente coerentes.
+- **Limpeza segura pós-merge:** remova worktrees já mergeadas apenas quando não houver arquivos não commitados (nunca apague arquivos não commitados ou não rastreados sem confirmação).
 
 ## 2. Governança de Skills (Claude, Antigravity e Codex)
 
