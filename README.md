@@ -133,9 +133,8 @@ A documentação técnica em `docs/` foi estruturada diretamente a partir do có
 
 | Documento | Descrição |
 | --- | --- |
-| [Arquitetura](docs/arquitetura.md) | Componentes do sistema, divisão entre back-end e front-end, segurança e modo demonstração. |
+| [Arquitetura](docs/arquitetura.md) | Componentes do sistema, modos de execução (completo vs. demo na Railway + Neon), segurança e CI/CD. |
 | [Modelo de dados](docs/dados.md) | Entidades do banco relacional, relacionamentos, enumerações e migrações. |
-| [Deploy na Railway](docs/DEPLOY_RAILWAY.md) | Passo a passo da publicação em serviço único com banco gratuito e variáveis de ambiente. |
 | [Swagger da API](https://codicash-production.up.railway.app/docs) | Referência interativa de todos os endpoints, parâmetros e respostas da API. |
 
 A suíte automatizada do back-end executa testes de integração HTTP contra um banco PostgreSQL de teste, validando fluxos de autenticação, CRUD de vendas e despesas, indicadores e guardrails do modo demonstração.

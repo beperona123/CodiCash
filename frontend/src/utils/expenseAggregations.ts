@@ -43,7 +43,7 @@ export const filterExpensesByTime = (
   }
 
   return expenses.filter((expense) => {
-    const expenseDate = new Date(expense.date);
+    const expenseDate = parse(expense.date, "yyyy-MM-dd", new Date());
     return isWithinInterval(expenseDate, { start: startDate, end: endDate });
   });
 };
