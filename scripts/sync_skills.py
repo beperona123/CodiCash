@@ -11,6 +11,8 @@ tudo fica dentro do repositorio.
   (gerado por este script).
 - `.agents/skills/` e lido por Codex e Antigravity; o Claude Code le `.claude/skills/`, que recebe
   uma copia de todas as skills (diretorio ignorado pelo Git).
+- Cada pasta gerenciada pelo sync recebe o marcador `.synced-from.json`. O sync so sobrescreve ou
+  remove pastas com esse marcador: skills proprias (sem marcador), versionadas ou nao, nunca sao tocadas.
 
 Modos:
   python scripts/sync_skills.py          Baixa as externas e espelha tudo para os agentes
@@ -34,6 +36,7 @@ MANUAL_FLAG = "disable-model-invocation: true"
 VALID_SKILL_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 SKILLS_DIR = Path(".agents") / "skills"
 CLAUDE_DIR = Path(".claude") / "skills"
+MARKER = ".synced-from.json"  # gravado em cada pasta que o sync gerencia; pastas sem ele nunca sao tocadas
 GITIGNORE_HEADER = (
     "# Gerado por scripts/sync_skills.py: skills externas declaradas em skills.json.\n"
     "# Elas sao baixadas no sync e nao entram no Git.\n"
@@ -101,6 +104,7 @@ def external_skills(sources: list[dict]) -> dict[str, tuple[dict, str]]:
     """Nome da skill externa -> (fonte, caminho dentro do repositorio da fonte)."""
     result: dict[str, tuple[dict, str]] = {}
     for source in sources:
+        validate_skill_name(source["name"])
         for rel in source.get("skills", []):
             name = validate_skill_name(Path(rel).name)
             if name in result:
@@ -109,35 +113,57 @@ def external_skills(sources: list[dict]) -> dict[str, tuple[dict, str]]:
     return result
 
 
-def own_skills(repo_root: Path, external: set[str]) -> list[str]:
-    skills_root = repo_root / SKILLS_DIR
-    if not skills_root.is_dir():
-        return []
-    return sorted(
-        validate_skill_name(entry.name)
-        for entry in skills_root.iterdir()
-        if entry.is_dir()
-        and not entry.is_symlink()
-        and entry.name not in external
-        and (entry / "SKILL.md").is_file()
+def project_dirs(repo_root: Path) -> tuple[Path, Path]:
+    """Destinos dentro do repositorio; recusa links que levem para fora (ex.: .claude -> ~/.claude)."""
+    root = repo_root.resolve()
+    dirs = []
+    for rel in (SKILLS_DIR, CLAUDE_DIR):
+        path = repo_root / rel
+        for part in (repo_root / rel.parts[0], path):
+            if part.is_symlink() or (part.exists() and part.resolve() != root / part.relative_to(repo_root)):
+                raise ValueError(f"{part} e link ou ponto de juncao; o sync so escreve dentro do repositorio")
+        dirs.append(root / rel)
+    return dirs[0], dirs[1]
+
+
+def is_managed(skill_dir: Path) -> bool:
+    return (
+        skill_dir.is_dir()
+        and not skill_dir.is_symlink()
+        and skill_dir.resolve() == skill_dir.parent.resolve() / skill_dir.name  # nao e juncao
+        and (skill_dir / MARKER).is_file()
     )
 
 
-def tracked_skill_names(repo_root: Path) -> set[str]:
-    """Skills com arquivos versionados no Git (para impedir que uma externa sobrescreva uma propria)."""
-    try:
-        out = subprocess.run(
-            ["git", "ls-files", "--", SKILLS_DIR.as_posix()],
-            cwd=repo_root, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        ).stdout
-    except (OSError, subprocess.CalledProcessError):
-        return set()
-    names = set()
-    for line in out.splitlines():
-        parts = Path(line).parts
-        if len(parts) > 3:
-            names.add(parts[2])
-    return names
+def skill_dirs(root: Path) -> list[Path]:
+    if not root.is_dir():
+        return []
+    return sorted(
+        (e for e in root.iterdir() if e.is_dir() and VALID_SKILL_NAME.fullmatch(e.name)),
+        key=lambda e: e.name,
+    )
+
+
+def own_skills(skills_root: Path, external: set[str]) -> list[str]:
+    return [
+        e.name
+        for e in skill_dirs(skills_root)
+        if not e.is_symlink() and not is_managed(e) and e.name not in external and (e / "SKILL.md").is_file()
+    ]
+
+
+def conflicts(skills_root: Path, claude_root: Path, external: set[str], names: list[str]) -> list[str]:
+    """Pastas que o sync precisaria sobrescrever mas nao sao dele (sem marcador)."""
+    found = []
+    for name in sorted(external):
+        dest = skills_root / name
+        if (dest.exists() or dest.is_symlink()) and not is_managed(dest):
+            found.append(f"CONFLITO: .agents/skills/{name} e skill propria e tambem externa no skills.json; renomeie uma delas")
+    for name in names:
+        dest = claude_root / name
+        if (dest.exists() or dest.is_symlink()) and not is_managed(dest):
+            found.append(f"CONFLITO: .claude/skills/{name} existe e nao foi criada pelo sync; mova ou apague essa pasta")
+    return found
 
 
 def expected_gitignore(external: set[str]) -> str:
@@ -147,38 +173,41 @@ def expected_gitignore(external: set[str]) -> str:
 def clone_source(source: dict, dest: Path) -> None:
     ref = source.get("ref", "main")
     cmd = ["git", "clone", "--quiet", "--depth", "1", "--branch", ref, source["repo"], str(dest)]
-    subprocess.run(cmd, check=True)
+    try:
+        subprocess.run(cmd, check=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError(f"Falha ao baixar a fonte '{source['name']}' ({source['repo']}@{ref}): {exc}") from exc
 
 
-def copy_skill(src: Path, dest: Path) -> None:
+def install(src: Path, dest: Path, origin: dict) -> None:
+    """Copia uma skill para uma pasta gerenciada (so chamada quando dest nao existe ou tem marcador)."""
     remove_tree(dest)
-    shutil.copytree(src, dest, symlinks=False, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    shutil.copytree(src, dest, symlinks=False, ignore=shutil.ignore_patterns(".git", "__pycache__", MARKER))
+    (dest / MARKER).write_text(json.dumps(origin, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def check_mode(repo_root: Path, sources: list[dict]) -> int:
     external = external_skills(sources)
-    problems: list[str] = []
+    skills_root, claude_root = project_dirs(repo_root)
+    names = own_skills(skills_root, set(external)) + sorted(external)
+    problems = conflicts(skills_root, claude_root, set(external), names)
 
-    collisions = sorted(set(external) & tracked_skill_names(repo_root))
-    for name in collisions:
-        problems.append(
-            f"CONFLITO: '{name}' e skill propria versionada e tambem externa no skills.json; renomeie uma delas"
-        )
-
-    gitignore = repo_root / SKILLS_DIR / ".gitignore"
+    gitignore = skills_root / ".gitignore"
     current = gitignore.read_text(encoding="utf-8") if gitignore.is_file() else ""
     if current.replace("\r\n", "\n") != expected_gitignore(set(external)):
-        problems.append(f"DESATUALIZADO: {gitignore} nao lista exatamente as skills externas")
+        problems.append("DESATUALIZADO: .agents/skills/.gitignore nao lista exatamente as skills externas")
 
-    names = own_skills(repo_root, set(external)) + sorted(external)
-    for target in (SKILLS_DIR, CLAUDE_DIR):
+    for root, label in ((skills_root, ".agents/skills"), (claude_root, ".claude/skills")):
         for name in names:
-            skill_file = repo_root / target / name / "SKILL.md"
+            skill_file = root / name / "SKILL.md"
             if not skill_file.is_file():
-                problems.append(f"FALTANDO: {target.as_posix()}/{name}/SKILL.md")
+                problems.append(f"FALTANDO: {label}/{name}/SKILL.md")
             elif name in external and external[name][0].get("invocation") == "manual":
                 if not has_manual_flag(skill_file):
-                    problems.append(f"SEM FLAG MANUAL ({MANUAL_FLAG}): {target.as_posix()}/{name}/SKILL.md")
+                    problems.append(f"SEM FLAG MANUAL ({MANUAL_FLAG}): {label}/{name}/SKILL.md")
+        for entry in skill_dirs(root):
+            if is_managed(entry) and entry.name not in names:
+                problems.append(f"OBSOLETA: {label}/{entry.name} nao esta mais declarada")
 
     if problems:
         for p in problems:
@@ -196,53 +225,54 @@ def check_mode(repo_root: Path, sources: list[dict]) -> int:
 
 def sync_mode(repo_root: Path, sources: list[dict]) -> int:
     external = external_skills(sources)
-    collisions = sorted(set(external) & tracked_skill_names(repo_root))
-    if collisions:
-        print(
-            "ERRO: skills proprias versionadas com o mesmo nome de skills externas: "
-            + ", ".join(collisions),
-            file=sys.stderr,
-        )
-        return 1
-
-    skills_root = repo_root / SKILLS_DIR
+    skills_root, claude_root = project_dirs(repo_root)
     skills_root.mkdir(parents=True, exist_ok=True)
+    names = own_skills(skills_root, set(external)) + sorted(external)
 
-    # Externas que sairam do skills.json: remove as pastas baixadas antes (listadas no .gitignore anterior).
-    gitignore = skills_root / ".gitignore"
-    if gitignore.is_file():
-        previous = re.findall(r"^/([A-Za-z0-9._-]+)/$", gitignore.read_text(encoding="utf-8"), re.M)
-        for name in set(previous) - set(external):
-            remove_tree(skills_root / validate_skill_name(name))
-            remove_tree(repo_root / CLAUDE_DIR / name)
+    problems = conflicts(skills_root, claude_root, set(external), names)
+    if problems:
+        for p in problems:
+            print(p, file=sys.stderr)
+        print("Nada foi alterado.", file=sys.stderr)
+        return 1
 
     tmp_dir = Path(tempfile.mkdtemp(prefix="skills-sync-"))
     try:
+        # 1) Baixa tudo antes de mexer no projeto: falha de rede nao deixa sync pela metade.
+        staged: dict[str, tuple[Path, dict]] = {}
         cloned: dict[str, Path] = {}
         for name, (source, rel) in sorted(external.items()):
-            source_name = validate_skill_name(source["name"])
-            if source_name not in cloned:
-                cloned[source_name] = safe_resolve_under(tmp_dir, source_name)
-                clone_source(source, cloned[source_name])
-            src = safe_resolve_under(cloned[source_name], rel)
+            if source["name"] not in cloned:
+                cloned[source["name"]] = safe_resolve_under(tmp_dir, source["name"])
+                clone_source(source, cloned[source["name"]])
+            src = safe_resolve_under(cloned[source["name"]], rel)
             if not (src / "SKILL.md").is_file():
-                raise FileNotFoundError(f"SKILL.md nao encontrado em '{rel}' da fonte '{source_name}'")
-            dest = skills_root / name
-            copy_skill(src, dest)
-            if source.get("invocation") == "manual":
-                mark_manual(dest / "SKILL.md")
+                raise FileNotFoundError(f"SKILL.md nao encontrado em '{rel}' da fonte '{source['name']}'")
+            origin = {"repo": source["repo"], "ref": source.get("ref", "main"), "path": rel}
+            staged[name] = (src, origin)
+
+        # 2) Remove so pastas gerenciadas que sairam da lista.
+        for root in (skills_root, claude_root):
+            for entry in skill_dirs(root):
+                if is_managed(entry) and entry.name not in names:
+                    remove_tree(entry)
+
+        # 3) Instala as externas em .agents/skills e espelha tudo em .claude/skills.
+        for name, (src, origin) in staged.items():
+            install(src, skills_root / name, origin)
+            if external[name][0].get("invocation") == "manual":
+                mark_manual(skills_root / name / "SKILL.md")
     finally:
         remove_tree(tmp_dir)
 
-    gitignore.write_text(
+    (skills_root / ".gitignore").write_text(
         expected_gitignore(set(external)), encoding="utf-8", newline="\n"
     )
 
-    names = own_skills(repo_root, set(external)) + sorted(external)
-    claude_root = repo_root / CLAUDE_DIR
     claude_root.mkdir(parents=True, exist_ok=True)
     for name in names:
-        copy_skill(skills_root / name, claude_root / name)
+        origin = {"project": f".agents/skills/{name}"}
+        install(skills_root / name, claude_root / name, origin)
 
     print(
         f"Sincronizadas {len(names)} skill(s) no projeto "
@@ -270,7 +300,11 @@ def main() -> int:
 
     config = json.loads(manifest_path.read_text(encoding="utf-8"))
     sources = config.get("sources", [])
-    return check_mode(repo_root, sources) if args.check else sync_mode(repo_root, sources)
+    try:
+        return check_mode(repo_root, sources) if args.check else sync_mode(repo_root, sources)
+    except (ValueError, RuntimeError, FileNotFoundError) as exc:
+        print(f"ERRO: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

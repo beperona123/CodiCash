@@ -48,7 +48,7 @@ python scripts/sync_skills.py          # baixa as externas e instala tudo dentro
 python scripts/sync_skills.py --check  # confere a sincronização (sem rede)
 ```
 
-A sincronização acontece só dentro do repositório: as skills externas vão para `.agents/skills/<nome>/` (ignoradas pelo Git via `.agents/skills/.gitignore`, gerado pelo script) e todas são espelhadas em `.claude/skills/`. Codex e Antigravity leem `.agents/skills/`; o Claude Code lê `.claude/skills/`. Nada é escrito nos diretórios globais dos agentes, então as suas skills pessoais não são alteradas. Rode de novo sempre que o `skills.json` ou `.agents/skills/` mudar.
+A sincronização acontece só dentro do repositório: as skills externas vão para `.agents/skills/<nome>/` (ignoradas pelo Git via `.agents/skills/.gitignore`, gerado pelo script) e todas são espelhadas em `.claude/skills/`. Codex e Antigravity leem `.agents/skills/`; o Claude Code lê `.claude/skills/`. Nada é escrito nos diretórios globais dos agentes, então as suas skills pessoais não são alteradas. O sincronizador só sobrescreve ou remove pastas que ele mesmo criou (marcador `.synced-from.json`), então uma skill do projeto ainda não commitada nunca é apagada. Rode de novo sempre que o `skills.json` ou `.agents/skills/` mudar.
 
 ### Adicionando uma skill
 
