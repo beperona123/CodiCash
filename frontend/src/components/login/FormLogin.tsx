@@ -74,9 +74,11 @@ export const LoginForm = () => {
         onSubmit={handleSubmitLogin}
       >
         {({ errors, touched }) => (
-          <Form className="w-full space-y-4 rounded-xl border border-gray-800/80 bg-gray-950/95 px-5 py-6 shadow-xl sm:px-8 sm:py-7">
+          <Form className="w-full space-y-3.5 rounded-xl border border-gray-800/80 bg-gray-950/95 px-5 py-5 shadow-xl sm:px-7 sm:py-6">
             <div>
-              <h2 className="mb-6 text-center text-2xl font-bold text-[#da974e] sm:mb-8">Login</h2>
+              <h2 className="mb-4 text-center text-xl font-bold text-[#da974e] sm:mb-5 sm:text-2xl">
+                Login
+              </h2>
 
               <div className="relative">
                 <div className="relative">
@@ -85,7 +87,7 @@ export const LoginForm = () => {
                     type="email"
                     name="email"
                     placeholder=""
-                    className={`peer w-full rounded-md border bg-transparent py-3 pl-10 pr-4 focus:outline-none ${
+                    className={`peer w-full rounded-md border bg-transparent py-2.5 pl-10 pr-4 focus:outline-none ${
                       errors.email && touched.email ? "border-red-500" : "border-gray-100"
                     }`}
                   />
@@ -108,14 +110,14 @@ export const LoginForm = () => {
                 )}
               </div>
 
-              <div className="relative mt-6">
+              <div className="relative mt-4">
                 <div className="relative">
                   <Field
                     id="login-password"
                     type={showPassword ? "text" : "password"}
                     name="password"
                     placeholder=" "
-                    className={`peer w-full rounded-md border bg-transparent py-3 pl-10 pr-11 focus:outline-none ${
+                    className={`peer w-full rounded-md border bg-transparent py-2.5 pl-10 pr-11 focus:outline-none ${
                       errors.password && touched.password ? "border-red-500" : "border-gray-100"
                     }`}
                   />
@@ -169,7 +171,7 @@ export const LoginForm = () => {
             </button>
 
             {demoMode && demoCredentials && (
-              <div className="mt-4 space-y-3 rounded-lg border border-gray-800 bg-gray-900/90 p-4 text-xs text-gray-200">
+              <div className="mt-3 space-y-2.5 rounded-lg border border-gray-800 bg-gray-900/90 p-3.5 text-xs text-gray-200">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-[#da974e]">Acesso de demonstração</span>
                   <span className="text-[11px] text-gray-400">Dados fictícios</span>
