@@ -39,10 +39,10 @@ The project started as the final capstone project at Codi Academy (Challenge VII
 
 <div align="center">
 
-<img src="docs/media/demo-interacao.gif" width="100%" alt="Walkthrough of CodiCash across dashboard, sales, new sale modal, and expenses">
+<img src="docs/media/login.gif" width="100%" alt="Signing in to CodiCash with email and password and landing on the main dashboard">
 
 <img src="docs/media/01-dashboard.jpg" width="49%" alt="Main dashboard with financial KPIs and top-selling courses"> <img src="docs/media/02-graficos.jpg" width="49%" alt="Comparative revenue versus expenses charts across periods">
-<img src="docs/media/03-vendas.jpg" width="49%" alt="Sales module with summary cards, filters, and paginated table"> <img src="docs/media/04-despesas.jpg" width="49%" alt="Expenses module with fixed and variable categories and payment status">
+<img src="docs/media/03-vendas.jpg" width="49%" alt="Sales module with summary cards, filters, and paginated table"> <img src="docs/media/04-perfil.jpg" width="49%" alt="Account settings with profile, email and Discord notifications, and two-factor authentication">
 
 </div>
 
@@ -70,29 +70,11 @@ The application splits the React web interface from the Fastify REST API backed 
 
 ### How the systems talk to each other
 
-```mermaid
-flowchart LR
-    User["Browser"]
-    Discord["Discord"]
-    Mail["Email server"]
-
-    subgraph CORE["CodiCash"]
-        UI["Web dashboard"]
-        API["API and auth"]
-        Demo["Demo mode"]
-        Jobs["Scheduled alerts"]
-    end
-
-    DB[("Relational database")]
-
-    User -->|"uses dashboard"| UI
-    UI -->|"requests"| API
-    API -->|"guards and resets"| Demo
-    API -->|"reads and writes"| DB
-    Jobs -->|"queries summaries"| DB
-    API -->|"linking and alerts"| Discord
-    API -->|"codes and digests"| Mail
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/architecture-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/architecture-en-light.svg">
+  <img src="docs/media/architecture-en-dark.svg" width="100%" alt="Diagram: the browser uses the web panel, which sends requests to the API; the API guards demo mode, reads and writes the database and talks to Discord and email; monthly alerts query the database and send summaries">
+</picture>
 
 ## Technical decisions
 
