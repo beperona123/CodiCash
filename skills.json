@@ -1,11 +1,27 @@
 {
-  "optionalGlobal": [
-    "tdd",
-    "code-comments",
-    "project-docs",
-    "workflow-gate",
-    "impeccable",
-    "portfolio-readme-builder"
-  ],
-  "sources": []
+  "sources": [
+    {
+      "name": "beperona123-skills",
+      "repo": "https://github.com/beperona123/skills",
+      "ref": "main",
+      "skills": [
+        "skills/code-comments",
+        "skills/project-docs",
+        "skills/portfolio-readme-builder"
+      ],
+      "invocation": "manual"
+    },
+    {
+      "name": "mattpocock-skills",
+      "repo": "https://github.com/mattpocock/skills",
+      "ref": "main",
+      "skills": ["skills/engineering/tdd"]
+    },
+    {
+      "name": "impeccable",
+      "repo": "https://github.com/pbakaus/impeccable",
+      "ref": "main",
+      "skills": [".claude/skills/impeccable"]
+    }
+  ]
 }

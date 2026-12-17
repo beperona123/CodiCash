@@ -36,9 +36,11 @@ Toda mudança de planejamento (neste arquivo ou no planejamento geral) deve atua
 
 ## 2. Governança de Skills (Claude, Antigravity e Codex)
 
-- Manifesto declarativo: [`skills.json`](skills.json) (skills globais/externas) + `.agents/skills/<nome>/SKILL.md` (skills próprias do projeto).
+- **Skills específicas do CodiCash** (`workflow-gate`, `pr-code-review`): versionadas em `.agents/skills/<nome>/SKILL.md`.
+- **Skills externas** (gerais do autor em [beperona123/skills](https://github.com/beperona123/skills), `tdd` e `impeccable`): declaradas em `sources` do [`skills.json`](skills.json) com repositório e caminho de origem; o sincronizador baixa e instala.
 - **Ao iniciar em um novo ambiente ou container:** rode `python scripts/sync_skills.py --check`. Se alguma skill estiver ausente, rode `python scripts/sync_skills.py` antes de executar o fluxo.
-- **Ao adicionar uma nova skill pedida pelo usuário:** declare-a em `skills.json` (ou crie em `.agents/skills/<nome>/SKILL.md`), rode `python scripts/sync_skills.py` e valide com `python scripts/sync_skills.py --check`.
+- **Ao adicionar uma nova skill pedida pelo usuário:** específica do projeto em `.agents/skills/<nome>/SKILL.md`; externa como entrada em `sources` do `skills.json`. Rode `python scripts/sync_skills.py` e valide com `python scripts/sync_skills.py --check`.
+- Guia para contribuidores (humanos e agentes): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - **Nunca** commite pastas vendored de skills de terceiros nem symlinks com caminhos locais da máquina.
 
 ## 3. Fluxo de Engenharia e Qualidade
