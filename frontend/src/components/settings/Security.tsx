@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ProfileConfigsType } from "../../types/types";
 import * as Yup from "yup";
 import { toast } from "react-toastify";
+import { apiErrorMessage } from "@/utils/apiErrorMessage";
 import api from "../../api/axios-client.ts";
 import { Formik, Form, Field } from "formik";
 import { Eye, EyeClosed, Lock } from "lucide-react";
@@ -82,8 +83,9 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
         toast.success("Senha atualizada com sucesso");
         setStep(0);
       }
-    } catch {
-      toast.error("Erro ao atualizar a senha");
+    } catch (error) {
+      const message = apiErrorMessage(error, "Erro ao atualizar a senha");
+      if (message) toast.error(message);
     }
   };
 
