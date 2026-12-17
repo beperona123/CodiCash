@@ -1,0 +1,8 @@
+# Gerado por scripts/sync_skills.py: skills externas declaradas em skills.json.
+# Elas sao baixadas no sync e nao entram no Git.
+/code-comments/
+/impeccable/
+/portfolio-readme-builder/
+/project-docs/
+/tdd/
+/workflow-gate/

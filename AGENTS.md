@@ -36,12 +36,12 @@ Toda mudança de planejamento (neste arquivo ou no planejamento geral) deve atua
 
 ## 2. Governança de Skills (Claude, Antigravity e Codex)
 
-- **Skills específicas do CodiCash** (`workflow-gate`, `pr-code-review`): versionadas em `.agents/skills/<nome>/SKILL.md`.
-- **Skills externas** (gerais do autor em [beperona123/skills](https://github.com/beperona123/skills), `tdd` e `impeccable`): declaradas em `sources` do [`skills.json`](skills.json) com repositório e caminho de origem; o sincronizador baixa e instala.
-- **Ao iniciar em um novo ambiente ou container:** rode `python scripts/sync_skills.py --check`. Se alguma skill estiver ausente, rode `python scripts/sync_skills.py` antes de executar o fluxo.
-- **Ao adicionar uma nova skill pedida pelo usuário:** específica do projeto em `.agents/skills/<nome>/SKILL.md`; externa como entrada em `sources` do `skills.json`. Rode `python scripts/sync_skills.py` e valide com `python scripts/sync_skills.py --check`.
+- **Específicas do CodiCash** (`pr-workflow`, `pr-code-review`): versionadas em `.agents/skills/<nome>/SKILL.md`, com nome que não colide com skills gerais ou de terceiros.
+- **Gerais do autor** ([beperona123/skills](https://github.com/beperona123/skills): `workflow-gate`, `project-docs`, `code-comments`, `portfolio-readme-builder`) e **de terceiros** (`tdd`, `impeccable`): declaradas em `sources` do [`skills.json`](skills.json) com o repositório de origem. Nunca são copiadas para o Git.
+- **Sincronização só no nível do projeto:** `python scripts/sync_skills.py` baixa as externas para `.agents/skills/` (ignoradas via `.agents/skills/.gitignore`, gerado pelo script) e espelha tudo em `.claude/skills/`. Nunca escreve nos diretórios globais dos agentes (`~/.claude`, `~/.codex`, `~/.gemini`, `~/.agents`).
+- **Ao iniciar em um novo ambiente ou container:** rode `python scripts/sync_skills.py --check`; se falhar, rode `python scripts/sync_skills.py`.
+- **Ao adicionar uma skill:** específica do projeto em `.agents/skills/<nome>/SKILL.md`; geral do autor publicada em `beperona123/skills` e declarada em `sources`; de terceiros declarada em `sources` com o upstream. Depois sincronize e valide com `--check`.
 - Guia para contribuidores (humanos e agentes): [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Nunca** commite pastas vendored de skills de terceiros nem symlinks com caminhos locais da máquina.
 
 ## 3. Fluxo de Engenharia e Qualidade
 

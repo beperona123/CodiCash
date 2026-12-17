@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """
-Sincronizador declarativo de skills entre agentes (Claude Code, Antigravity e Codex).
+Sincronizador de skills de agentes no nivel do projeto (Claude Code, Codex e Antigravity).
 
-Le `skills.json` na raiz do repositorio + skills proprias do projeto em `.agents/skills/`
-e garante que todas estejam disponiveis nos diretorios locais dos agentes sem commitar
-skills de terceiros no Git.
+Nunca escreve nos diretorios globais do usuario (~/.claude, ~/.codex, ~/.gemini, ~/.agents):
+tudo fica dentro do repositorio.
+
+- Skills proprias do projeto: versionadas em `.agents/skills/<nome>/SKILL.md`.
+- Skills externas: declaradas em `sources` do `skills.json` (repositorio + caminho), baixadas
+  por clone raso para `.agents/skills/<nome>/` e ignoradas pelo Git via `.agents/skills/.gitignore`
+  (gerado por este script).
+- `.agents/skills/` e lido por Codex e Antigravity; o Claude Code le `.claude/skills/`, que recebe
+  uma copia de todas as skills (diretorio ignorado pelo Git).
 
 Modos:
-  python scripts/sync_skills.py                 Instala/sincroniza todas as skills declaradas
-  python scripts/sync_skills.py --check         Verifica se alguma skill obrigatoria esta faltando
-  python scripts/sync_skills.py --cache-only D  Faz clone shallow das fontes em D (Docker build)
-  python scripts/sync_skills.py --from-cache D  Instala a partir do cache D (entrypoint offline)
+  python scripts/sync_skills.py          Baixa as externas e espelha tudo para os agentes
+  python scripts/sync_skills.py --check  Confere se o projeto esta sincronizado (sem rede)
 """
 
 from __future__ import annotations
@@ -28,13 +32,11 @@ from pathlib import Path
 
 MANUAL_FLAG = "disable-model-invocation: true"
 VALID_SKILL_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
-
-DEFAULT_TARGET_RELPATHS = (
-    (".claude", "skills"),
-    (".gemini", "config", "skills"),
-    (".gemini", "antigravity", "skills"),
-    (".codex", "skills"),
-    (".agents", "skills"),
+SKILLS_DIR = Path(".agents") / "skills"
+CLAUDE_DIR = Path(".claude") / "skills"
+GITIGNORE_HEADER = (
+    "# Gerado por scripts/sync_skills.py: skills externas declaradas em skills.json.\n"
+    "# Elas sao baixadas no sync e nao entram no Git.\n"
 )
 
 
@@ -55,14 +57,10 @@ def remove_tree(path: Path) -> None:
         shutil.rmtree(path, onerror=handle_remove_readonly)
 
 
-def get_global_targets(home: Path) -> list[Path]:
-    return [home.joinpath(*parts) for parts in DEFAULT_TARGET_RELPATHS]
-
-
 def find_repo_root(start: Path) -> Path:
     cur = start.resolve()
     for candidate in (cur, *cur.parents):
-        if (candidate / "skills.json").is_file() or (candidate / ".git").exists():
+        if (candidate / "skills.json").is_file():
             return candidate
     return cur
 
@@ -99,310 +97,170 @@ def mark_manual(skill_file: Path) -> None:
     skill_file.write_text(updated, encoding="utf-8", newline="\n")
 
 
-def list_custom_repo_skills(repo_root: Path) -> list[Path]:
-    custom_root = repo_root / ".agents" / "skills"
-    if not custom_root.is_dir():
-        return []
-    result: list[Path] = []
-    for entry in sorted(custom_root.iterdir(), key=lambda p: p.name):
-        if entry.is_dir() and not entry.is_symlink() and (entry / "SKILL.md").is_file():
-            validate_skill_name(entry.name)
-            result.append(entry)
+def external_skills(sources: list[dict]) -> dict[str, tuple[dict, str]]:
+    """Nome da skill externa -> (fonte, caminho dentro do repositorio da fonte)."""
+    result: dict[str, tuple[dict, str]] = {}
+    for source in sources:
+        for rel in source.get("skills", []):
+            name = validate_skill_name(Path(rel).name)
+            if name in result:
+                raise ValueError(f"Skill externa declarada duas vezes em skills.json: {name}")
+            result[name] = (source, rel)
     return result
 
 
-def resolve_declared_skill_dirs(src_dir: Path, source: dict) -> list[Path]:
-    resolved: list[Path] = []
-
-    if "skills" in source:
-        for rel in source["skills"]:
-            candidate = safe_resolve_under(src_dir, rel)
-            if not (candidate / "SKILL.md").is_file():
-                raise FileNotFoundError(
-                    f"SKILL.md nao encontrado em '{rel}' da fonte '{source['name']}'"
-                )
-            resolved.append(candidate)
-        return resolved
-
-    if "paths" in source:
-        for rel in source["paths"]:
-            base = safe_resolve_under(src_dir, rel)
-            if (base / "SKILL.md").is_file():
-                resolved.append(base)
-                continue
-            if base.is_dir():
-                for child in sorted(base.iterdir(), key=lambda p: p.name):
-                    if child.is_dir() and (child / "SKILL.md").is_file():
-                        resolved.append(child)
-        return resolved
-
-    if "manifest" in source:
-        manifest_file = safe_resolve_under(src_dir, source["manifest"])
-        data = json.loads(manifest_file.read_text(encoding="utf-8"))
-        raw_skills = data.get("skills", [])
-        if isinstance(raw_skills, str):
-            raw_skills = [raw_skills]
-        for rel in raw_skills:
-            base = safe_resolve_under(src_dir, rel)
-            if (base / "SKILL.md").is_file():
-                resolved.append(base)
-            elif base.is_dir():
-                for child in sorted(base.iterdir(), key=lambda p: p.name):
-                    if child.is_dir() and (child / "SKILL.md").is_file():
-                        resolved.append(child)
-        return resolved
-
-    if (src_dir / "SKILL.md").is_file():
-        return [src_dir]
-
-    skills_sub = src_dir / "skills"
-    if skills_sub.is_dir():
-        for child in sorted(skills_sub.iterdir(), key=lambda p: p.name):
-            if child.is_dir() and (child / "SKILL.md").is_file():
-                resolved.append(child)
-    return resolved
-
-
-def clone_source(source: dict, dest: Path, quiet: bool = False) -> None:
-    remove_tree(dest)
-    ref = source.get("ref", "main")
-    cmd = ["git", "clone", "--depth", "1", "--branch", ref, source["repo"], str(dest)]
-    subprocess.run(
-        cmd,
-        check=True,
-        stdout=subprocess.PIPE if quiet else None,
-        stderr=subprocess.PIPE if quiet else None,
+def own_skills(repo_root: Path, external: set[str]) -> list[str]:
+    skills_root = repo_root / SKILLS_DIR
+    if not skills_root.is_dir():
+        return []
+    return sorted(
+        validate_skill_name(entry.name)
+        for entry in skills_root.iterdir()
+        if entry.is_dir()
+        and not entry.is_symlink()
+        and entry.name not in external
+        and (entry / "SKILL.md").is_file()
     )
 
 
-def check_mode(
-    repo_root: Path,
-    sources: list[dict],
-    required_global: list[str],
-    optional_global: list[str],
-    targets: list[Path],
-    cache_dir: Path | None,
-) -> int:
-    expected: dict[str, bool] = {}  # skill_name -> must_be_manual
-
-    for name in required_global:
-        expected[validate_skill_name(name)] = False
-
-    for custom_dir in list_custom_repo_skills(repo_root):
-        expected[validate_skill_name(custom_dir.name)] = False
-
-    tmp_dir: Path | None = None
+def tracked_skill_names(repo_root: Path) -> set[str]:
+    """Skills com arquivos versionados no Git (para impedir que uma externa sobrescreva uma propria)."""
     try:
-        for source in sources:
-            manual = source.get("invocation") == "manual"
-            explicit_skills = source.get("skills")
-            if explicit_skills and all(s != "." for s in explicit_skills):
-                for rel in explicit_skills:
-                    expected[validate_skill_name(Path(rel).name)] = manual
-                continue
+        out = subprocess.run(
+            ["git", "ls-files", "--", SKILLS_DIR.as_posix()],
+            cwd=repo_root, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    names = set()
+    for line in out.splitlines():
+        parts = Path(line).parts
+        if len(parts) > 3:
+            names.add(parts[2])
+    return names
 
-            cached = cache_dir / source["name"] if cache_dir else None
-            if cached and cached.is_dir():
-                src_dir = cached
-            else:
-                if tmp_dir is None:
-                    tmp_dir = Path(tempfile.mkdtemp(prefix="skills-check-"))
-                src_dir = safe_resolve_under(tmp_dir, source["name"])
-                clone_source(source, src_dir, quiet=True)
 
-            for sdir in resolve_declared_skill_dirs(src_dir, source):
-                expected[validate_skill_name(sdir.name)] = manual
-    finally:
-        if tmp_dir:
-            remove_tree(tmp_dir)
+def expected_gitignore(external: set[str]) -> str:
+    return GITIGNORE_HEADER + "".join(f"/{name}/\n" for name in sorted(external))
 
-    missing = 0
-    for target in targets:
-        for name, must_be_manual in sorted(expected.items()):
-            skill_file = target / name / "SKILL.md"
+
+def clone_source(source: dict, dest: Path) -> None:
+    ref = source.get("ref", "main")
+    cmd = ["git", "clone", "--quiet", "--depth", "1", "--branch", ref, source["repo"], str(dest)]
+    subprocess.run(cmd, check=True)
+
+
+def copy_skill(src: Path, dest: Path) -> None:
+    remove_tree(dest)
+    shutil.copytree(src, dest, symlinks=False, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+
+
+def check_mode(repo_root: Path, sources: list[dict]) -> int:
+    external = external_skills(sources)
+    problems: list[str] = []
+
+    collisions = sorted(set(external) & tracked_skill_names(repo_root))
+    for name in collisions:
+        problems.append(
+            f"CONFLITO: '{name}' e skill propria versionada e tambem externa no skills.json; renomeie uma delas"
+        )
+
+    gitignore = repo_root / SKILLS_DIR / ".gitignore"
+    current = gitignore.read_text(encoding="utf-8") if gitignore.is_file() else ""
+    if current.replace("\r\n", "\n") != expected_gitignore(set(external)):
+        problems.append(f"DESATUALIZADO: {gitignore} nao lista exatamente as skills externas")
+
+    names = own_skills(repo_root, set(external)) + sorted(external)
+    for target in (SKILLS_DIR, CLAUDE_DIR):
+        for name in names:
+            skill_file = repo_root / target / name / "SKILL.md"
             if not skill_file.is_file():
-                print(f"FALTANDO: {skill_file}", file=sys.stderr)
-                missing += 1
-            elif must_be_manual and not has_manual_flag(skill_file):
-                print(f"SEM FLAG MANUAL ({MANUAL_FLAG}): {skill_file}", file=sys.stderr)
-                missing += 1
+                problems.append(f"FALTANDO: {target.as_posix()}/{name}/SKILL.md")
+            elif name in external and external[name][0].get("invocation") == "manual":
+                if not has_manual_flag(skill_file):
+                    problems.append(f"SEM FLAG MANUAL ({MANUAL_FLAG}): {target.as_posix()}/{name}/SKILL.md")
 
-    # Skills globais opcionais: se presentes em algum agente local, avisa caso faltem nos demais.
-    for opt_name in optional_global:
-        validate_skill_name(opt_name)
-        present_somewhere = any((t / opt_name / "SKILL.md").is_file() for t in targets)
-        if present_somewhere:
-            for target in targets:
-                if not (target / opt_name / "SKILL.md").is_file():
-                    print(
-                        f"AVISO (opcional nao sincronizada): {target / opt_name / 'SKILL.md'}",
-                        file=sys.stderr,
-                    )
-
-    if missing > 0:
+    if problems:
+        for p in problems:
+            print(p, file=sys.stderr)
         print(
-            f"Falha na verificacao de skills: {missing} problema(s). "
+            f"Falha na verificacao de skills: {len(problems)} problema(s). "
             "Rode: python scripts/sync_skills.py",
             file=sys.stderr,
         )
         return 1
 
+    print(f"OK: {len(names)} skill(s) do projeto sincronizada(s) em .agents/skills e .claude/skills.")
+    return 0
+
+
+def sync_mode(repo_root: Path, sources: list[dict]) -> int:
+    external = external_skills(sources)
+    collisions = sorted(set(external) & tracked_skill_names(repo_root))
+    if collisions:
+        print(
+            "ERRO: skills proprias versionadas com o mesmo nome de skills externas: "
+            + ", ".join(collisions),
+            file=sys.stderr,
+        )
+        return 1
+
+    skills_root = repo_root / SKILLS_DIR
+    skills_root.mkdir(parents=True, exist_ok=True)
+
+    # Externas que sairam do skills.json: remove as pastas baixadas antes (listadas no .gitignore anterior).
+    gitignore = skills_root / ".gitignore"
+    if gitignore.is_file():
+        previous = re.findall(r"^/([A-Za-z0-9._-]+)/$", gitignore.read_text(encoding="utf-8"), re.M)
+        for name in set(previous) - set(external):
+            remove_tree(skills_root / validate_skill_name(name))
+            remove_tree(repo_root / CLAUDE_DIR / name)
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix="skills-sync-"))
+    try:
+        cloned: dict[str, Path] = {}
+        for name, (source, rel) in sorted(external.items()):
+            source_name = validate_skill_name(source["name"])
+            if source_name not in cloned:
+                cloned[source_name] = safe_resolve_under(tmp_dir, source_name)
+                clone_source(source, cloned[source_name])
+            src = safe_resolve_under(cloned[source_name], rel)
+            if not (src / "SKILL.md").is_file():
+                raise FileNotFoundError(f"SKILL.md nao encontrado em '{rel}' da fonte '{source_name}'")
+            dest = skills_root / name
+            copy_skill(src, dest)
+            if source.get("invocation") == "manual":
+                mark_manual(dest / "SKILL.md")
+    finally:
+        remove_tree(tmp_dir)
+
+    gitignore.write_text(
+        expected_gitignore(set(external)), encoding="utf-8", newline="\n"
+    )
+
+    names = own_skills(repo_root, set(external)) + sorted(external)
+    claude_root = repo_root / CLAUDE_DIR
+    claude_root.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        copy_skill(skills_root / name, claude_root / name)
+
     print(
-        f"OK: {len(expected)} skill(s) obrigatoria(s) verificada(s) em "
-        f"{len(targets)} diretorio(s) de agentes."
+        f"Sincronizadas {len(names)} skill(s) no projeto "
+        f"({len(external)} externa(s)) em .agents/skills e .claude/skills."
     )
     return 0
 
 
-def sync_mode(
-    repo_root: Path,
-    sources: list[dict],
-    required_global: list[str],
-    optional_global: list[str],
-    targets: list[Path],
-    cache_only: Path | None,
-    from_cache: Path | None,
-) -> int:
-    tmp_dir: Path | None = None
-    if cache_only:
-        effective_cache = cache_only
-    elif from_cache:
-        effective_cache = from_cache
-    else:
-        tmp_dir = Path(tempfile.mkdtemp(prefix="skills-sync-"))
-        effective_cache = tmp_dir
-
-    try:
-        if from_cache is None and sources:
-            effective_cache.mkdir(parents=True, exist_ok=True)
-            for source in sources:
-                dest = safe_resolve_under(effective_cache, source["name"])
-                clone_source(source, dest, quiet=False)
-                if cache_only:
-                    remove_tree(dest / ".git")
-
-        if cache_only:
-            print(f"Cache atualizado com {len(sources)} fonte(s) em {effective_cache}")
-            return 0
-
-        to_install: list[tuple[str, Path, bool]] = []
-        for source in sources:
-            src_dir = safe_resolve_under(effective_cache, source["name"])
-            if not src_dir.is_dir():
-                raise FileNotFoundError(f"Fonte em cache ausente: {src_dir}")
-            manual = source.get("invocation") == "manual"
-            for sdir in resolve_declared_skill_dirs(src_dir, source):
-                to_install.append((validate_skill_name(sdir.name), sdir, manual))
-
-        for custom_dir in list_custom_repo_skills(repo_root):
-            to_install.append((validate_skill_name(custom_dir.name), custom_dir, False))
-
-        missing_required: list[str] = []
-        for gname in required_global:
-            validate_skill_name(gname)
-            if any(name == gname for name, _, _ in to_install):
-                continue
-            found_src = next(
-                (t / gname for t in targets if (t / gname / "SKILL.md").is_file()),
-                None,
-            )
-            if found_src:
-                to_install.append((gname, found_src, False))
-            else:
-                missing_required.append(gname)
-
-        for opt_name in optional_global:
-            validate_skill_name(opt_name)
-            if any(name == opt_name for name, _, _ in to_install):
-                continue
-            found_src = next(
-                (t / opt_name for t in targets if (t / opt_name / "SKILL.md").is_file()),
-                None,
-            )
-            if found_src:
-                to_install.append((opt_name, found_src, False))
-            else:
-                print(
-                    f"AVISO: skill global opcional '{opt_name}' nao encontrada localmente (pulada).",
-                    file=sys.stderr,
-                )
-
-        if missing_required:
-            print(
-                "ERRO: skills obrigatorias em requiredGlobal nao encontradas localmente: "
-                + ", ".join(missing_required),
-                file=sys.stderr,
-            )
-            return 1
-
-        for target in targets:
-            target.mkdir(parents=True, exist_ok=True)
-
-        installed = 0
-        manual_count = 0
-        for name, src_dir, manual in to_install:
-            validate_skill_name(name)
-            if not (src_dir / "SKILL.md").is_file():
-                raise FileNotFoundError(f"SKILL.md esperado em {src_dir}")
-            for target in targets:
-                target_resolved = target.resolve()
-                dest_dir = (target_resolved / name).resolve()
-                if dest_dir.parent != target_resolved:
-                    raise ValueError(f"Destino inseguro fora de {target_resolved}: {dest_dir}")
-                if src_dir.resolve() == dest_dir:
-                    if manual:
-                        mark_manual(dest_dir / "SKILL.md")
-                    continue
-                remove_tree(dest_dir)
-                shutil.copytree(src_dir, dest_dir, symlinks=False)
-                if manual:
-                    mark_manual(dest_dir / "SKILL.md")
-            installed += 1
-            if manual:
-                manual_count += 1
-
-        print(
-            f"Sincronizadas {installed} skill(s) ({manual_count} manual-only) "
-            f"para {len(targets)} diretorio(s) de agentes."
-        )
-        return 0
-    finally:
-        if tmp_dir:
-            remove_tree(tmp_dir)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Sincroniza skills declaradas em skills.json e .agents/skills/ entre agentes."
+        description="Sincroniza as skills do projeto (skills.json + .agents/skills) sem tocar nos diretorios globais."
     )
+    parser.add_argument("--check", action="store_true", help="Confere a sincronizacao sem acessar a rede.")
     parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Verifica se todas as skills obrigatorias existem nos diretorios dos agentes.",
-    )
-    parser.add_argument(
-        "--cache-only",
-        type=Path,
-        default=None,
-        help="Faz clone shallow das fontes de skills.json neste diretorio (para Docker).",
-    )
-    parser.add_argument(
-        "--from-cache",
-        type=Path,
-        default=None,
-        help="Instala a partir de um diretorio de cache ja populado.",
-    )
-    parser.add_argument(
-        "--repo",
-        type=Path,
-        default=None,
-        help="Caminho da raiz do repositorio (padrao: auto-detecta a partir do script ou CWD).",
+        "--repo", type=Path, default=None,
+        help="Raiz do repositorio (padrao: procura skills.json a partir do script).",
     )
     args = parser.parse_args()
-
-    if args.cache_only and args.from_cache:
-        print("ERRO: --cache-only e --from-cache sao mutuamente exclusivos.", file=sys.stderr)
-        return 2
 
     repo_root = args.repo.resolve() if args.repo else find_repo_root(Path(__file__).parent)
     manifest_path = repo_root / "skills.json"
@@ -412,26 +270,7 @@ def main() -> int:
 
     config = json.loads(manifest_path.read_text(encoding="utf-8"))
     sources = config.get("sources", [])
-    required_global = config.get("requiredGlobal", [])
-    optional_global = config.get("optionalGlobal", [])
-    targets = get_global_targets(Path.home())
-
-    default_cache = Path("/opt/skills-cache")
-    check_cache = args.from_cache or (default_cache if default_cache.is_dir() else None)
-
-    if args.check:
-        return check_mode(
-            repo_root, sources, required_global, optional_global, targets, check_cache
-        )
-    return sync_mode(
-        repo_root,
-        sources,
-        required_global,
-        optional_global,
-        targets,
-        args.cache_only,
-        args.from_cache,
-    )
+    return check_mode(repo_root, sources) if args.check else sync_mode(repo_root, sources)
 
 
 if __name__ == "__main__":

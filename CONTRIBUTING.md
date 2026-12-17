@@ -28,32 +28,31 @@ O código roda sem nenhuma skill instalada: elas deixam o agente seguir o mesmo 
 
 | Skill | Origem | Uso no projeto |
 | --- | --- | --- |
-| `workflow-gate` | [`.agents/skills/workflow-gate`](.agents/skills/workflow-gate/SKILL.md) (deste repositório) | Fluxo de entrega e PR gate do CodiCash. |
+| `pr-workflow` | [`.agents/skills/pr-workflow`](.agents/skills/pr-workflow/SKILL.md) (deste repositório) | Fluxo de entrega do CodiCash, da tarefa ao PR. |
 | `pr-code-review` | [`.agents/skills/pr-code-review`](.agents/skills/pr-code-review/SKILL.md) (deste repositório) | Code review independente do diff antes do PR. |
+| `workflow-gate` | [beperona123/skills](https://github.com/beperona123/skills) | Criação e manutenção do workflow (AGENTS.md, gate, governança de skills). |
 | `code-comments` | [beperona123/skills](https://github.com/beperona123/skills) | Padronização de comentários em PT-BR. |
 | `project-docs` | [beperona123/skills](https://github.com/beperona123/skills) | Documentação viva em `docs/` e mapa no `AGENTS.md`. |
 | `portfolio-readme-builder` | [beperona123/skills](https://github.com/beperona123/skills) | README, banner, galeria e diagramas. |
 | `tdd` | [mattpocock/skills](https://github.com/mattpocock/skills) | Ciclo red → green → refactor. |
 | `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Design e polimento da interface. |
 
-Skills específicas do CodiCash ficam versionadas em `.agents/skills/`. As demais são declaradas em [`skills.json`](skills.json) com o repositório de origem e baixadas na sincronização; nenhuma cópia de terceiros entra no Git.
+Skills específicas do CodiCash ficam versionadas em `.agents/skills/`. As demais são declaradas em [`skills.json`](skills.json) com o repositório de origem e baixadas na sincronização; nenhuma cópia de skill geral ou de terceiros entra no Git.
 
 ### Instalando as skills
 
 Requer Python 3 e Git.
 
 ```bash
-python scripts/sync_skills.py          # baixa as fontes do skills.json e instala tudo
-python scripts/sync_skills.py --check  # confere se todos os agentes têm todas as skills
+python scripts/sync_skills.py          # baixa as externas e instala tudo dentro do projeto
+python scripts/sync_skills.py --check  # confere a sincronização (sem rede)
 ```
 
-O sincronizador copia as skills para os diretórios de todos os agentes suportados (`~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`, `~/.gemini/config/skills` e `~/.gemini/antigravity/skills`), para que Claude Code, Codex e Antigravity usem exatamente o mesmo conjunto. Rode de novo sempre que o `skills.json` ou `.agents/skills/` mudar.
-
-> Uma skill com o mesmo nome que já exista nesses diretórios é substituída pela versão declarada no projeto.
+A sincronização acontece só dentro do repositório: as skills externas vão para `.agents/skills/<nome>/` (ignoradas pelo Git via `.agents/skills/.gitignore`, gerado pelo script) e todas são espelhadas em `.claude/skills/`. Codex e Antigravity leem `.agents/skills/`; o Claude Code lê `.claude/skills/`. Nada é escrito nos diretórios globais dos agentes, então as suas skills pessoais não são alteradas. Rode de novo sempre que o `skills.json` ou `.agents/skills/` mudar.
 
 ### Adicionando uma skill
 
-- **Específica do CodiCash:** crie `.agents/skills/<nome>/SKILL.md`.
+- **Específica do CodiCash:** crie `.agents/skills/<nome>/SKILL.md` com um nome que não colida com skills externas (o sincronizador recusa o conflito).
 - **Externa:** adicione uma entrada em `sources` no `skills.json` (`name`, `repo`, `ref`, `skills` com os caminhos dentro do repositório e, se for só de chamada manual, `"invocation": "manual"`).
 
 Depois rode `python scripts/sync_skills.py` e valide com `--check`.
