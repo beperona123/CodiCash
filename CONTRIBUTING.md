@@ -15,7 +15,7 @@ Obrigado pelo interesse. Este guia cobre o fluxo de contribuição e, em especia
 3. Sincronize as skills uma vez (`python scripts/sync_skills.py`, veja abaixo) e rode o PR gate local:
    ```bash
    node scripts/gate.mjs check            # loop rápido: lint, typecheck e testes unitários
-   node scripts/gate.mjs                  # gate completo: check, builds e testes do backend
+   node scripts/gate.mjs                  # gate completo: skills, check, builds e testes do backend
    node scripts/gate.mjs --skip-backend-db  # sem PostgreSQL local para os testes de integração
    ```
 4. Abra o PR em português seguindo o [template](.github/pull_request_template.md), com a tabela dos comandos que você rodou.
