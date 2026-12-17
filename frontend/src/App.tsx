@@ -10,10 +10,9 @@ import { SignUp } from "./pages/SignUpPage";
 import { ProtectedRoute } from "./components/common/ProtectedRoute";
 import { PublicRoute } from "./components/common/PublicRoute";
 import { TwoFactorProtectedRoute } from "./components/common/TwoFactorProtectedRoute.tsx";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css"; // Import CSS
 import { ForgotPassword } from "./pages/ForgotPasswordPage";
 import { ResetPassword } from "./pages/ResetPasswordPage.tsx";
+import { AppToaster } from "./components/common/AppToaster";
 import { DemoBanner } from "./components/common/DemoBanner";
 
 export function App() {
@@ -34,19 +33,7 @@ export function App() {
       </div>
 
       {!showSidebar && <Sidebar />}
-      <ToastContainer
-        position="top-right"
-        autoClose={500}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="dark"
-        style={{ zIndex: 9999, position: "fixed" }}
-      />
+      <AppToaster />
       <div className="flex flex-1 flex-col overflow-hidden">
         {!showSidebar && <DemoBanner />}
         <div className="flex flex-1 overflow-hidden">

@@ -3,8 +3,7 @@ import * as Yup from "yup";
 import { Mail } from "lucide-react";
 import api from "../../api/axios-client.ts";
 import { useNavigate, Link } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import { isAxiosError } from "axios";
 import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
@@ -24,13 +23,9 @@ export const ForgotPasswordForm = () => {
       });
       console.log(response);
       if (response.status === 200) {
-        toast.success("Código enviado com sucesso!", {
-          theme: "dark",
-          onClose: () => {
-            localStorage.setItem("tempToken", response.data.tempToken);
-            navigate("/resetpassword");
-          },
-        });
+        localStorage.setItem("tempToken", response.data.tempToken);
+        toast.success("Código enviado com sucesso!", { theme: "dark" });
+        navigate("/resetpassword");
       } else {
         toast.error(response.data.message, { theme: "dark" });
       }
@@ -121,7 +116,6 @@ export const ForgotPasswordForm = () => {
         )}
       </Formik>
 
-      <ToastContainer />
     </div>
   );
 };

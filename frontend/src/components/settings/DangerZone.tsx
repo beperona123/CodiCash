@@ -25,12 +25,9 @@ export const DangerZone = () => {
       if (!response.data) {
         console.log("Data");
       } else {
-        toast.success("Conta deletada com sucesso!", {
-          onClose: () => {
-            localStorage.removeItem("accessToken");
-            navigate("/signin");
-          },
-        });
+        localStorage.removeItem("accessToken");
+        toast.success("Conta excluída com sucesso!");
+        navigate("/signin");
       }
     } catch (error: any) {
       console.log("error: " + error);

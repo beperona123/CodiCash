@@ -55,12 +55,12 @@ The project started as the final capstone project at Codi Academy (Challenge VII
   - account verification and password recovery by email
   - per-minute rate limiting to prevent abuse on API routes
 - **Discord integration:** links user accounts via OAuth2 and dispatches scheduled financial summaries over Discord or email according to user preferences.
-- **Demo mode:** provides one-click access with seeded fictional data, blocks destructive or external mutations, and resets automatically every six hours or on demand.
+- **Demo mode:** provides one-click access with seeded fictional data, blocks destructive or external mutations, and resets automatically every six hours.
 - **Interactive API documentation:** exposes all routes, input schemas, and responses through a Swagger interface served by the application itself.
 
 ## How to use
 
-Open the [live demo](https://codicash-production.up.railway.app/) in any browser and click **Entrar com conta de demonstração** on the login screen. You can explore the dashboard, switch date filters, create, edit, and delete sample sales or expenses, and click **Restaurar dados** in the top bar whenever you want to reset the environment.
+Open the [live demo](https://codicash-production.up.railway.app/) in any browser and click **Entrar com conta de demonstração** on the login screen. You can explore the dashboard, switch date filters, create, edit, and delete sample sales or expenses; the data returns to its initial state automatically.
 
 To inspect the interactive API contract, open [`/docs`](https://codicash-production.up.railway.app/docs) directly in your browser.
 

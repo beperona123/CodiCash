@@ -3,8 +3,7 @@ import * as Yup from "yup";
 import { Shield } from "lucide-react";
 import api from "../../api/axios-client.ts";
 import { useNavigate } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import { isAxiosError } from "axios";
 const validationSchema = Yup.object().shape({
   code: Yup.string().min(6, "O código deve ter 6 dígitos").max(6),
@@ -35,9 +34,7 @@ export const TwoFactorForm = () => {
         const accessToken = response.data.accessToken;
         localStorage.setItem("accessToken", accessToken);
         localStorage.removeItem("tempToken");
-        setTimeout(() => {
-          navigate("/");
-        }, 2000);
+        navigate("/");
       } else {
         toast.error("Erro ao logar com verificação em dois fatores!", { theme: "dark" });
       }
@@ -73,9 +70,8 @@ export const TwoFactorForm = () => {
       if (isAxiosError(error) && error.response?.data?.code === "TEMP_TOKEN_EXPIRED") {
         toast.error("Seu código expirou. Faça login novamente.");
         localStorage.removeItem("tempToken");
-        setTimeout(() => {
-          navigate("/login");
-        }, 2000);
+        navigate("/signin");
+        return;
       }
       if (isAxiosError(error) && error.response) {
         const message = error.response.data?.message || "Erro desconhecido ao reenviar código";
@@ -159,7 +155,6 @@ export const TwoFactorForm = () => {
         )}
       </Formik>
 
-      <ToastContainer />
     </div>
   );
 };

@@ -4,8 +4,7 @@ import { Eye, EyeClosed, User, Lock } from "lucide-react";
 import api from "../../api/axios-client.ts";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
 const validationSchema = Yup.object().shape({
@@ -44,14 +43,12 @@ export const LoginForm = () => {
 
       if (response.data.tempToken) {
         localStorage.setItem("tempToken", response.data.tempToken);
-        toast.success("Autenticação de dois fatores necessária!", {
-          onClose: () => navigate("/twofactor"),
-        });
+        toast.info("Digite o código enviado para o seu e-mail.");
+        navigate("/twofactor");
       } else {
         localStorage.setItem("accessToken", response.data.accessToken);
-        toast.success("Login concluído com sucesso!", {
-          onClose: () => navigate("/"),
-        });
+        toast.success("Login concluído com sucesso!");
+        navigate("/");
       }
     } catch (error: any) {
       console.error("Erro ao fazer login", error);
@@ -229,7 +226,6 @@ export const LoginForm = () => {
           </Form>
         )}
       </Formik>
-      <ToastContainer />
     </div>
   );
 };

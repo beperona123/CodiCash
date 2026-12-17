@@ -207,7 +207,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
           const count = await prisma.expense.count({ where: { created_by: userId } });
           if (count >= demoMaxRecords) {
             return reply.status(400).send({
-              message: `Limite de ${demoMaxRecords} despesas do modo demonstração atingido. Clique em "Restaurar dados" para limpar o ambiente.`,
+              message: `Limite de ${demoMaxRecords} despesas do modo demonstração atingido. Os dados voltam ao estado inicial automaticamente.`,
               code: 400,
             });
           }
@@ -217,7 +217,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
           const count = await prisma.sale.count({ where: { created_by: userId } });
           if (count >= demoMaxRecords) {
             return reply.status(400).send({
-              message: `Limite de ${demoMaxRecords} vendas do modo demonstração atingido. Clique em "Restaurar dados" para limpar o ambiente.`,
+              message: `Limite de ${demoMaxRecords} vendas do modo demonstração atingido. Os dados voltam ao estado inicial automaticamente.`,
               code: 400,
             });
           }

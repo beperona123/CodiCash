@@ -5,8 +5,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
 import api from "../../api/axios-client.ts";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
 const validationSchema = Yup.object().shape({
@@ -56,9 +55,7 @@ export const SignUpForm = () => {
       const response = await api.post("/users/create_user", payload);
       if (response.status >= 200 && response.status < 300) {
         toast.success("Conta criada com sucesso!", { theme: "dark" });
-        setTimeout(() => {
-          navigate("/signin");
-        }, 3000);
+        navigate("/signin");
       } else {
         toast.error("Erro ao criar conta!", { theme: "dark" });
       }
@@ -294,7 +291,6 @@ export const SignUpForm = () => {
         )}
       </Formik>
 
-      <ToastContainer />
     </div>
   );
 };

@@ -59,7 +59,7 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
         console.log("Senha verificada");
         if (response.data.isPasswordCorrect) {
           toast.success("Senha confirmada com sucesso");
-          setTimeout(() => setStep(2), 1000);
+          setStep(2);
         } else {
           console.log("Senha incorreta");
           toast.error("Senha incorreta, digite novamente!");
@@ -92,7 +92,7 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
       if (response.data && response.status == 200) {
         console.log("Senha Enviada");
         toast.success("Senha atualizada com sucesso");
-        setTimeout(() => setStep(0), 1000);
+        setStep(0);
       }
     } catch (error) {
       console.log(error);

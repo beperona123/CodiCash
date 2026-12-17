@@ -55,12 +55,12 @@ O projeto nasceu como trabalho de conclusão do curso da Codi Academy (Challenge
   - verificação de conta e recuperação de senha por e-mail
   - limitação de taxa por minuto para conter abuso nas rotas da API
 - **Integração com Discord:** vincula a conta via OAuth2 e envia resumos financeiros periódicos por bot ou e-mail conforme a preferência do usuário.
-- **Modo demonstração:** libera acesso em um clique com dados fictícios, bloqueia mutações destrutivas ou integrações externas e restaura o ambiente automaticamente a cada seis horas ou sob demanda.
+- **Modo demonstração:** libera acesso em um clique com dados fictícios, bloqueia mutações destrutivas ou integrações externas e restaura o ambiente automaticamente a cada seis horas.
 - **Documentação interativa da API:** expõe todas as rotas, esquemas de entrada e respostas em uma interface Swagger servida pela própria aplicação.
 
 ## Como usar
 
-Acesse a [demonstração online](https://codicash-production.up.railway.app/) em qualquer navegador e clique em **Entrar com conta de demonstração** na tela inicial. Você pode consultar o painel, filtrar gráficos, criar, editar e excluir vendas ou despesas fictícias e clicar em **Restaurar dados** no topo sempre que quiser voltar ao estado inicial.
+Acesse a [demonstração online](https://codicash-production.up.railway.app/) em qualquer navegador e clique em **Entrar com conta de demonstração** na tela inicial. Você pode consultar o painel, filtrar gráficos, criar, editar e excluir vendas ou despesas fictícias; os dados voltam ao estado inicial automaticamente.
 
 Para explorar o contrato interativo da API, abra [`/docs`](https://codicash-production.up.railway.app/docs) diretamente no navegador.
 
