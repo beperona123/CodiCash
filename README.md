@@ -39,10 +39,10 @@ O projeto nasceu como trabalho de conclusão do curso da Codi Academy (Challenge
 
 <div align="center">
 
-<img src="docs/media/demo-interacao.gif" width="100%" alt="Navegação pelo CodiCash entre o dashboard, vendas, cadastro de nova venda e despesas">
+<img src="docs/media/login.gif" width="100%" alt="Login no CodiCash com e-mail e senha até o dashboard principal">
 
 <img src="docs/media/01-dashboard.jpg" width="49%" alt="Dashboard principal com indicadores financeiros e cursos mais vendidos"> <img src="docs/media/02-graficos.jpg" width="49%" alt="Gráficos comparativos de receitas e despesas por período">
-<img src="docs/media/03-vendas.jpg" width="49%" alt="Módulo de vendas com totalizadores, filtros e lista paginada"> <img src="docs/media/04-despesas.jpg" width="49%" alt="Módulo de despesas com categorias fixas e variáveis e status de pagamento">
+<img src="docs/media/03-vendas.jpg" width="49%" alt="Módulo de vendas com totalizadores, filtros e lista paginada"> <img src="docs/media/04-perfil.jpg" width="49%" alt="Configurações da conta com perfil, notificações por e-mail e Discord e autenticação em dois fatores">
 
 </div>
 
@@ -70,29 +70,11 @@ A aplicação separa a interface web em React da API REST em Fastify conectada a
 
 ### Como os sistemas conversam
 
-```mermaid
-flowchart LR
-    Usuario["Navegador"]
-    Discord["Discord"]
-    Email["Servidor de e-mail"]
-
-    subgraph NUCLEO["CodiCash"]
-        Interface["Painel web"]
-        API["API e autenticação"]
-        Demo["Modo demonstração"]
-        Rotinas["Alertas agendados"]
-    end
-
-    Banco[("Banco relacional")]
-
-    Usuario -->|"usa o painel"| Interface
-    Interface -->|"requisições"| API
-    API -->|"protege e restaura"| Demo
-    API -->|"lê e grava"| Banco
-    Rotinas -->|"consulta resumos"| Banco
-    API -->|"vínculo e alertas"| Discord
-    API -->|"códigos e resumos"| Email
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/architecture-pt-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/architecture-pt-light.svg">
+  <img src="docs/media/architecture-pt-dark.svg" width="100%" alt="Diagrama: o navegador usa o painel web, que faz requisições à API; a API protege o modo demonstração, lê e grava no banco e fala com Discord e e-mail; os alertas mensais consultam o banco e enviam resumos">
+</picture>
 
 ## Decisões técnicas
 
