@@ -13,9 +13,9 @@ Padroniza o ciclo de engenharia, testes, revisão por subagente, governança de 
 Referências e utilitários incluídos nesta skill:
 - Anti-overengineering e protocolo de Code Review independente: [references/anti-overengineering-e-review.md](references/anti-overengineering-e-review.md)
 - Verificação antes de concluir, checklist de concorrência/idempotência, `gh --attach` e template de PR em PT-BR: [references/verificacao-e-pr.md](references/verificacao-e-pr.md)
-- Sincronizador Python portável de skills (copiável para o projeto alvo): `scripts/sync_skills.py` na raiz deste repositório
+- Sincronizador Python portável de skills (copiável para o projeto alvo): [`scripts/sync_skills.py` do CodiCash](https://github.com/beperona123/CodiCash/blob/main/scripts/sync_skills.py)
 
-**Instância no CodiCash:** o resultado desta skill neste repositório é o [`AGENTS.md`](../../../AGENTS.md) (contrato dos agentes), o `node scripts/gate.mjs` (PR gate), o `scripts/sync_skills.py` + [`skills.json`](../../../skills.json) (governança de skills), a skill [`pr-code-review`](../pr-code-review/SKILL.md) e o [`.github/pull_request_template.md`](../../../.github/pull_request_template.md). Em outro projeto (outra stack), rode o Modo 1 ou 3 para gerar o gate equivalente daquela stack.
+**Instância no CodiCash:** no [repositório CodiCash](https://github.com/beperona123/CodiCash), o resultado desta skill é o `AGENTS.md` (contrato dos agentes), o `node scripts/gate.mjs` (PR gate), o `scripts/sync_skills.py` + `skills.json` (governança de skills), a skill `.agents/skills/pr-code-review` e o `.github/pull_request_template.md`. Em outro projeto (outra stack), rode o Modo 1 ou 3 para gerar o gate equivalente daquela stack.
 
 ---
 
@@ -62,7 +62,7 @@ Para que qualquer agente novo (local ou container) saiba exatamente quais skills
 1. **Manifesto `skills.json` na raiz do repo:** declare fontes externas (`sources`: `name`, `repo`, `ref`, `skills`/`paths`/`manifest`, `invocation`) e/ou skills globais requeridas (`requiredGlobal`).
    - **Nunca** commite pastas vendored de skills de terceiros nem symlinks com caminhos locais da máquina.
    - Skills próprias do projeto vivem em `.agents/skills/<nome>/SKILL.md` (essas ficam no Git).
-2. **Script Python `scripts/sync_skills.py`:** copie o `scripts/sync_skills.py` de um projeto que já use este fluxo (por exemplo, o CodiCash) para o repo (se não existir ou no Modo Melhorar). Ele funciona no Windows, Linux e containers, sincronizando `skills.json` + `.agents/skills/` entre `~/.claude/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.codex/skills` e `~/.agents/skills`.
+2. **Script Python `scripts/sync_skills.py`:** copie o [`scripts/sync_skills.py` do CodiCash](https://github.com/beperona123/CodiCash/blob/main/scripts/sync_skills.py) para o repo (se não existir ou no Modo Melhorar). Ele funciona no Windows, Linux e containers, sincronizando `skills.json` + `.agents/skills/` entre `~/.claude/skills`, `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.codex/skills` e `~/.agents/skills`.
 3. **`.gitignore` limpo:** garanta que diretórios locais/temporários de agentes ou caches de skills não entrem no Git (preservando `.agents/skills/` para skills próprias do projeto).
 4. **Skill local de Code Review:** se o repo ainda não tiver `.agents/skills/pr-code-review/SKILL.md`, crie uma versão enxuta derivada da Parte 2 de [references/anti-overengineering-e-review.md](references/anti-overengineering-e-review.md) para que **qualquer agente** (Claude, Antigravity ou Codex) execute a mesma revisão independente sem colidir com skills globais.
 5. **Regra de governança no `AGENTS.md`:**
