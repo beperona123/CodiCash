@@ -7,7 +7,8 @@
       "skills": [
         "skills/code-comments",
         "skills/project-docs",
-        "skills/portfolio-readme-builder"
+        "skills/portfolio-readme-builder",
+        "skills/workflow-gate"
       ],
       "invocation": "manual"
     },
