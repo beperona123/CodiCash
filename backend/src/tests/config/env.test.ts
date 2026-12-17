@@ -182,4 +182,52 @@ describe("Environment configuration (env-schema + .env.example)", () => {
       }),
     ).toThrow(/CORS_ORIGIN/);
   });
+
+  it("enables demo mode automatically when DEMO_MODE=auto and external credentials are missing or placeholders", () => {
+    const {
+      ENABLE_CRON_JOBS: _ecj,
+      EMAIL_USER: _eu,
+      EMAIL_PASS: _ep,
+      DISCORD_CLIENT_ID: _dci,
+      DISCORD_CLIENT_SECRET: _dcs,
+      DISCORD_REDIRECT_URI: _dru,
+      DISCORD_BOT_TOKEN: _dbt,
+      DISCORD_TARGET_GUILD_ID: _dtg,
+      BOT_REQUIRED_PERMISSIONS_INT: _brp,
+      ...coreOnlyEnv
+    } = parsedExample;
+
+    const withoutExternal = parseEnv({
+      ...coreOnlyEnv,
+      DEMO_MODE: "auto",
+    });
+    expect(withoutExternal.DEMO_MODE).toBe(true);
+    expect(withoutExternal.ENABLE_CRON_JOBS).toBe(false);
+
+    const { ENABLE_CRON_JOBS: _ecj2, ...placeholdersWithoutCronOverride } = parsedExample;
+    const withPlaceholders = parseEnv({
+      ...placeholdersWithoutCronOverride,
+      DEMO_MODE: "auto",
+    });
+    expect(withPlaceholders.DEMO_MODE).toBe(true);
+    expect(withPlaceholders.ENABLE_CRON_JOBS).toBe(false);
+  });
+
+  it("runs in full mode when DEMO_MODE=auto and real SMTP + Discord credentials are provided", () => {
+    const env = parseEnv({
+      ...parsedExample,
+      DEMO_MODE: "auto",
+      EMAIL_USER: "alerts@codicash.com.br",
+      EMAIL_PASS: "app-password-real-1234",
+      DISCORD_CLIENT_ID: "123456789012345678",
+      DISCORD_CLIENT_SECRET: "real_discord_oauth_secret_value",
+      DISCORD_REDIRECT_URI: "http://localhost:3000/auth/discord/callback",
+      DISCORD_BOT_TOKEN: "MTIzNDU2Nzg5MDEyMzQ1Njc4.GhIjKl.MnOpQrStUvWxYz0123456789",
+      DISCORD_TARGET_GUILD_ID: "987654321098765432",
+      BOT_REQUIRED_PERMISSIONS_INT: "3073",
+    });
+
+    expect(env.DEMO_MODE).toBe(false);
+    expect(env.ENABLE_CRON_JOBS).toBe(true);
+  });
 });

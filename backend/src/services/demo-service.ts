@@ -116,6 +116,7 @@ export async function ensureDemoDataReady(options?: {
   const forceReset = options?.forceReset ?? false;
   const ttlMs = (options?.ttlHours ?? ENV.DEMO_RESET_TTL_HOURS) * 60 * 60 * 1000;
 
+  // Reaproveita o reset em andamento para evitar dois seeds simultâneos
   if (pendingResetPromise) {
     return pendingResetPromise;
   }

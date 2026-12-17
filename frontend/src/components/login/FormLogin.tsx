@@ -1,6 +1,6 @@
 import { Formik, Form, Field } from "formik";
 import * as Yup from "yup";
-import { Eye, EyeClosed, User, Lock, Sparkles } from "lucide-react";
+import { Eye, EyeClosed, User, Lock } from "lucide-react";
 import api from "../../api/axios-client.ts";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -169,21 +169,25 @@ export const LoginForm = () => {
             </button>
 
             {demoMode && demoCredentials && (
-              <div className="mt-4 space-y-2.5 rounded-lg border border-amber-500/40 bg-amber-950/30 p-3.5 text-xs text-amber-100">
-                <div className="flex items-center gap-1.5 font-semibold text-amber-300">
-                  <Sparkles size={14} className="shrink-0" />
-                  <span>Ambiente de Demonstração</span>
+              <div className="mt-4 space-y-3 rounded-lg border border-gray-800 bg-gray-900/90 p-4 text-xs text-gray-200">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[#da974e]">Acesso de demonstração</span>
+                  <span className="text-[11px] text-gray-400">Dados fictícios</span>
                 </div>
-                <div className="space-y-1 text-gray-300">
-                  <p className="break-words">
-                    E-mail:{" "}
-                    <code className="break-all text-amber-200">{demoCredentials.email}</code>
-                  </p>
-                  <p className="break-words">
-                    Senha:{" "}
-                    <code className="break-all text-amber-200">{demoCredentials.password}</code>
-                  </p>
-                </div>
+                <dl className="space-y-1.5 text-gray-400">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <dt className="shrink-0">E-mail:</dt>
+                    <dd className="min-w-0 font-mono text-gray-100 break-all">
+                      {demoCredentials.email}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <dt className="shrink-0">Senha:</dt>
+                    <dd className="min-w-0 font-mono text-gray-100 break-all">
+                      {demoCredentials.password}
+                    </dd>
+                  </div>
+                </dl>
                 <button
                   type="button"
                   disabled={isDemoLoggingIn}
@@ -192,9 +196,9 @@ export const LoginForm = () => {
                     await handleSubmitLogin(demoCredentials);
                     setIsDemoLoggingIn(false);
                   }}
-                  className="w-full cursor-pointer whitespace-normal rounded-md bg-[#da974e] px-3 py-2.5 text-center text-sm font-semibold leading-snug text-gray-950 transition hover:bg-[#c8863f] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full cursor-pointer whitespace-normal rounded-md bg-[#da974e] px-3 py-2.5 text-center text-sm font-semibold leading-snug text-gray-950 transition hover:bg-[#c8863f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#da974e]/70 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isDemoLoggingIn ? "Entrando na demo..." : "Entrar como Admin Demo (1 clique)"}
+                  {isDemoLoggingIn ? "Entrando..." : "Entrar com conta de demonstração"}
                 </button>
               </div>
             )}
@@ -215,9 +219,8 @@ export const LoginForm = () => {
                 </button>
               </p>
               {demoMode && (
-                <p className="text-xs text-amber-300/80">
-                  {DEMO_DISABLED_MESSAGE} Cadastro de novas contas e recuperação de senha ficam
-                  bloqueados.
+                <p className="text-xs text-gray-400">
+                  {DEMO_DISABLED_MESSAGE} Cadastro e recuperação de senha ficam desativados.
                 </p>
               )}
             </div>

@@ -52,11 +52,13 @@ export function SettingsPage() {
 
       <main className="max-w-4xl mx-auto py-6 px-4 lg:px-8">
         {demoMode && (
-          <div className="mb-6 rounded-xl border border-amber-500/40 bg-amber-950/40 p-4 text-sm text-amber-100">
-            <strong>Conta protegida no modo demonstração:</strong> alterações de perfil, senha,
-            2FA, notificações, vínculo com Discord e exclusão de conta ficam bloqueadas para manter
-            o ambiente acessível a todos os visitantes. Use as telas de <strong>Vendas</strong> e{" "}
-            <strong>Despesas</strong> para testar criação, edição e exclusão livremente.
+          <div className="mb-6 rounded-xl border border-gray-800 bg-gray-950/90 p-4 text-sm text-gray-300">
+            <strong className="font-semibold text-[#da974e]">
+              Conta protegida no modo demonstração:
+            </strong>{" "}
+            alterações de perfil, senha, 2FA, notificações, Discord e exclusão de conta ficam
+            desativadas. As telas de <strong className="text-gray-100">Vendas</strong> e{" "}
+            <strong className="text-gray-100">Despesas</strong> continuam liberadas para testes.
           </div>
         )}
         <Profile {...((profileData ?? {}) as any)} isLoading={loadingProfile} />

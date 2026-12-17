@@ -70,8 +70,6 @@ export async function isRefreshTokenValid(userId: string, refreshToken: string) 
   } catch (error) {
     // Se getValidToken lançar um 401/403 (Token revogado ou não encontrado), a validação falha.
     if (error instanceof AppError && error.statusCode === 401) {
-      console.log("Token com erro: " + refreshToken);
-      console.log("Erro 401: " + error);
       return false;
     }
     // Repassa outros erros

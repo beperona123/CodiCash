@@ -8,7 +8,6 @@ export async function getAuthStateFunction(state: string) {
         state,
       },
     });
-    console.log("authState no plugin:" + state);
     if (!existingState) throw new AppError("Auth State não existe no banco de dados", 400);
     return existingState;
   } catch (error) {

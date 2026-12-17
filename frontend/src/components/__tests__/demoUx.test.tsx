@@ -15,6 +15,7 @@ vi.mock("../../hooks/useDemoStatus", async (importOriginal) => {
 });
 
 import { Login } from "../../pages/LoginPage";
+import { DemoBanner } from "../common/DemoBanner";
 import { LoginForm } from "../login/FormLogin";
 import { SignUpForm } from "../sign-up/FormSignUp";
 import { ForgotPasswordForm } from "../forgot-password/FormForgotPassword";
@@ -78,13 +79,29 @@ describe("Issue #18 — Login responsivo e UX do Modo Demonstração", () => {
 
       const html = renderWithRouter(<LoginForm />);
 
-      expect(html).toContain("Ambiente de Demonstração");
+      expect(html).toContain("Acesso de demonstração");
       expect(html).toContain("demo@codicash.dev");
       expect(html).toContain("break-all");
+      expect(html).not.toContain("(1 clique)");
+      expect(html).not.toContain("lucide-sparkles");
 
-      const demoLoginButton = getButtonTagByText(html, "Entrar como Admin Demo");
+      const demoLoginButton = getButtonTagByText(html, "Entrar com conta de demonstração");
       expect(demoLoginButton).not.toBe("");
       expect(demoLoginButton).not.toContain("disabled=");
+    });
+
+    it("exibe DemoBanner enxuto sem parênteses nem ícone Sparkles quando demoMode=true", () => {
+      mockDemoStatus = {
+        demoMode: true,
+        resetIntervalHours: 6,
+      };
+
+      const html = renderWithRouter(<DemoBanner />);
+
+      expect(html).toContain("Restaurar dados");
+      expect(html).toContain("6h");
+      expect(html).not.toContain("(Portfólio)");
+      expect(html).not.toContain("lucide-sparkles");
     });
   });
 
@@ -191,7 +208,8 @@ describe("Issue #18 — Login responsivo e UX do Modo Demonstração", () => {
       mockDemoStatus = { demoMode: false };
 
       const loginHtml = renderWithRouter(<LoginForm />);
-      expect(loginHtml).not.toContain("Ambiente de Demonstração");
+      expect(loginHtml).not.toContain("Acesso de demonstração");
+      expect(loginHtml).not.toContain("Entrar com conta de demonstração");
       expect(loginHtml).not.toContain(DEMO_MESSAGE);
       const forgotBtn = getButtonTagByText(loginHtml, "Esqueceu a senha?");
       expect(forgotBtn).not.toBe("");

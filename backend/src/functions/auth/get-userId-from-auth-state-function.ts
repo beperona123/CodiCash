@@ -9,7 +9,6 @@ export async function getUserIdFromAuthStateFunction(state: string) {
         state,
       },
     });
-    console.log("authState no callback:" + state);
     if (!existingState) throw new AppError("Auth State não existe no banco de dados", 400);
     return existingState.userId;
   } catch (error) {

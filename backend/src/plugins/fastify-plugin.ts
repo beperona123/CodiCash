@@ -6,7 +6,6 @@ export default fp(async (app) => {
   app.decorate("verifyRefreshToken", async (request: any, reply: any) => {
     try {
       const refreshToken = request.cookies?.refreshToken;
-      console.log("Refresh Token no verify:", refreshToken);
       if (!refreshToken) {
         return reply.status(401).send({ message: "Refresh token ausente" });
       }

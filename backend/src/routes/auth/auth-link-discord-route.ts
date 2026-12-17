@@ -106,7 +106,6 @@ export async function authLinkDiscordRoute(app: FastifyInstance) {
               );
               // Se for sucesso, envia a resposta de sucesso e resolve a Promise
               reply.code(200).send({ message: "Url Recebida", authDiscordURL });
-              console.log("URL de Autorização do Discord (FINAL): " + authDiscordURL);
               return resolve(); // Resolve a Promise
             },
           );
