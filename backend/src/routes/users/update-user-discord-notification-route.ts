@@ -3,7 +3,6 @@ import type { FastifyInstance } from "fastify";
 import { AppError } from "../../utils/app-error";
 import { updateUserDiscordNotificationFunction } from "../../functions/users/update-user-discord-notification-function";
 import { sendDiscordNotificationToUserFunction } from "../../functions/notifications/send-discord-notification-to-user-function";
-import { updateDiscordUserInfos } from "../../functions/users/update-discord-user-infos-function";
 const idSchema = z.uuid();
 const updateDiscordNotificationSchema = {
   $id: "updateDiscordNotificationSchema", // Adicionado para sanidade

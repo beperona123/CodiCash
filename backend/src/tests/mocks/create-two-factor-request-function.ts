@@ -1,6 +1,5 @@
 import { prisma } from "../../lib/prisma";
 import { generateOtpCode, hashOtp } from "../../utils/otp-service";
-import { sendOtpEmail } from "../../utils/mail-service";
 import { AppError } from "../../utils/app-error";
 export async function createTwoFactorRequestFunction(userId: string) {
   const existingUser = await prisma.user.findUnique({ where: { id: userId } });

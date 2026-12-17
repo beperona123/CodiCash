@@ -1,7 +1,6 @@
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/app-error";
 
-import type { FastifyInstance } from "fastify";
 export async function createAuthStateFunction(userId: string, expireDate: Date) {
   try {
     const createdState = await prisma.authState.create({

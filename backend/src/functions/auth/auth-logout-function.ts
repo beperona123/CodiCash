@@ -1,4 +1,3 @@
-import type { LoginUserType } from "../../types/users/user-types.ts";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/app-error";
 import type { FastifyInstance } from "fastify";

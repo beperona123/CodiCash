@@ -44,7 +44,6 @@ export const Notifications = ({
       });
 
       if (response.data.authDiscordURL) {
-        console.log("Olhe a resposta do servidor:", response.data);
         window.location.href = response.data.authDiscordURL;
       } else {
         console.error("URL de redirecionamento não recebida");
@@ -63,7 +62,7 @@ export const Notifications = ({
         return;
       }
 
-      const response = await api.post(
+      await api.post(
         "/auth/discord/unlink",
         {},
         {
@@ -72,7 +71,6 @@ export const Notifications = ({
           },
         },
       );
-      console.log(response.data);
       updateDiscordLinkState();
     } catch (error) {
       console.error("Erro ao desvincular conta do discord:", error);
@@ -100,12 +98,7 @@ export const Notifications = ({
 
       if (response.status === 200) {
         setNotifications({ ...notifications, discord: !notifications.discord });
-        console.log(
-          "Configurações de notificação por discord atualizadas com sucesso:",
-          response.data,
-        );
       }
-      console.log("Olhe a resposta do servidor:", response.data);
     } catch (error) {
       console.error("Erro ao atualizar configurações de notificação por SMS:", error);
     }
@@ -132,12 +125,7 @@ export const Notifications = ({
 
       if (response.status === 200) {
         setNotifications({ ...notifications, email: !notifications.email });
-        console.log(
-          "Configurações de notificação por email atualizadas com sucesso:",
-          response.data,
-        );
       }
-      console.log("Erro, olhe a resposta do servidor:", response.data);
     } catch (error) {
       console.error("Erro ao atualizar configurações de notificação por email:", error);
     }
@@ -160,12 +148,9 @@ export const Notifications = ({
       const isLinked = response.data?.isDiscordLinked;
 
       if (typeof isLinked !== "boolean") {
-        console.log("A resposta do servidor não contém 'isDiscordLinked' como booleano.");
         setIsDiscordConnected(false);
         return;
       }
-
-      console.log("IsDiscordConnected (Valor Booleano):", isLinked);
 
       setIsDiscordConnected(isLinked);
     } catch (error) {

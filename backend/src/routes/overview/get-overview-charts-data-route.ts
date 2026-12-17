@@ -1,6 +1,5 @@
 import z from "zod";
 import type { FastifyInstance } from "fastify";
-import { parse, subWeeks, startOfMonth, startOfYear, isWithinInterval, subMonths } from "date-fns";
 import type { Sale } from "../../types/sales/sale-types.ts";
 import type { Expense } from "../../types/expenses/expense-types.ts";
 import { readDateFilteredSalesFunction } from "../../functions/sales/read-date-filtered-sales-function";

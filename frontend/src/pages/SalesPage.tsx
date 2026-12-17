@@ -43,10 +43,6 @@ export function SalesPage() {
   });
 
   const [selectedSale, setSelectedSale] = useState<Sales | null>(null); // Venda selecionada para edição
-  const [loadingProfile, setLoadingProfile] = useState<boolean>(true);
-  if (loadingProfile) {
-    console.log("Carregando!");
-  }
   async function loadKPIs(params?: {
     timeRange?: TimeRange;
     courseType?: string;
@@ -78,7 +74,6 @@ export function SalesPage() {
 
       if (!response.data) throw new Error(`HTTP ${response.status}`);
       setSalesStats(response.data.salesStats);
-      console.log("Kpis carregados!");
     } catch (error: any) {
       console.error("Erro ao carregar Kpis:", error);
     }
@@ -106,8 +101,6 @@ export function SalesPage() {
       setPieChartData(response.data.pieChartData);
       setBarChartData(response.data.barChartData);
       setGrowthChartData(response.data.growthChartData);
-
-      console.log("Gráficos no período carregados!");
     } catch (error: any) {
       console.error("Erro ao carregar gráficos:", error);
     }
@@ -153,7 +146,6 @@ export function SalesPage() {
       }));
 
       setDateFilteredSales(mappedSales);
-      console.log("Vendas no período carregadas!");
     } catch (error: any) {
       console.error("Erro ao carregar vendas por período:", error);
     }
@@ -166,8 +158,6 @@ export function SalesPage() {
     limit?: number;
   }) {
     try {
-      setLoadingProfile(true);
-
       const token = localStorage.getItem("accessToken") || null;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
@@ -204,11 +194,8 @@ export function SalesPage() {
       setItemsPerPage(response.data.pagination.limit);
       setTotalPages(response.data.pagination.totalPages);
       setTotalItems(response.data.pagination.totalItems);
-      console.log("Vendas filtradas carregadas!");
     } catch (error: any) {
       console.error("Erro ao carregar vendas filtradas:", error);
-    } finally {
-      setLoadingProfile(false);
     }
   }
 
@@ -253,7 +240,6 @@ export function SalesPage() {
         withCredentials: true,
       });
       if (!response.data) return toast.error("Resposta não recebida");
-      console.log("Dados de Deleção:" + response.data);
       await loadFilteredSales();
       await loadDateFilteredSales({ timeRange });
       await loadKPIs();

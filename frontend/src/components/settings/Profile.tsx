@@ -80,26 +80,20 @@ export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoadi
         payload.telephone = unformatPhone(values.telephone);
       }
       const token = localStorage.getItem("accessToken") || null;
-      if (!token) {
-        console.log("Access token não encontrado no localStorage");
-      }
       const config = {
         headers: { Authorization: `Bearer ${token}` },
       };
       const response = await api.patch("/users/update_profile", payload, config);
-      console.log(response.data);
       if (response.data && response.status === 200) {
         toast.success("Dados atualizados com sucesso!", { theme: "dark" });
         setTimeout(() => {
           disableProfileInput();
           window.location.reload();
         }, 1000);
-        console.log("Dados atualizados:", response.data);
       } else {
         toast.error("Erro ao atualizar dados da conta!", { theme: "dark" });
       }
     } catch (error) {
-      console.log(error);
     }
   };
 
@@ -110,7 +104,6 @@ export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoadi
       </SettingSection>
     );
   }
-  console.log("Renderizando perfil com dados:", user);
   return (
     <SettingSection icon={User} title="Perfil">
       <div className="flex flex-col sm:flex-row items-center gap-5 mb-6">

@@ -21,7 +21,6 @@ export const ForgotPasswordForm = () => {
       const response = await api.post("/auth/verify_email", {
         email: values.email,
       });
-      console.log(response);
       if (response.status === 200) {
         localStorage.setItem("tempToken", response.data.tempToken);
         toast.success("Código enviado com sucesso!", { theme: "dark" });
@@ -34,10 +33,8 @@ export const ForgotPasswordForm = () => {
         const message = error.response.data?.message || "Erro desconhecido ao verificar email";
         toast.error(message, { theme: "dark" });
       } else {
-        console.log(error);
         toast.error("Erro de conexão com o servidor", { theme: "dark" });
       }
-      console.log(error);
     }
   };
 

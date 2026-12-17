@@ -32,7 +32,6 @@ export function SettingsPage() {
 
         if (!res.data) throw new Error(`HTTP ${res.status}`);
         const data = await res.data;
-        console.log("Dados do perfil:", data);
         setProfileData(data);
       } catch (err: any) {
         if (err.name !== "AbortError") console.error("Erro ao carregar perfil:", err);

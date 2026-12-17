@@ -69,7 +69,7 @@ export async function authLogoutRoute(app: FastifyInstance) {
           throw new AppError(" O refreshToken não foi encontrado", 401);
         }
 
-        const userExits = await authLogoutFunction(app, refreshToken, logoutUserId);
+        await authLogoutFunction(app, refreshToken, logoutUserId);
         reply.clearCookie("refreshToken", {
           path: "/",
           httpOnly: true,

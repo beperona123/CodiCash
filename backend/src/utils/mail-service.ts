@@ -82,18 +82,3 @@ export async function sendOverviewEmail(
     throw new Error("Erro ao enviar email via Nodemailer.");
   }
 }
-
-type BalanceStats = {
-  totalExpenses: number;
-  totalSales: number;
-  balance: number;
-  avarageSales: number;
-};
-
-// Formata o valor para a moeda brasileira (R$)
-const formatCurrency = (value: number): string => {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-};

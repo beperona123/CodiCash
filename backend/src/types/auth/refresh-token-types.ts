@@ -1,5 +1,3 @@
-import type { FastifyInstance } from "fastify";
-
 export interface Payload {
   id: string;
   email: string;

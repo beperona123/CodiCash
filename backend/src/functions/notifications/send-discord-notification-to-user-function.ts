@@ -52,8 +52,6 @@ export const sendDiscordNotificationToUserFunction = async (userId: string) => {
     return;
   }
 
-  console.log(`\n✉️ Iniciando o envio de DM para o utilizador: ${user.discordName || user.id}...`); // 3. 📨 LÓGICA DE ENVIO (sem loop)
-
   try {
     // 3.1. CRIAR O CANAL DM
     // Endpoint: POST /users/@me/channels
@@ -72,8 +70,6 @@ export const sendDiscordNotificationToUserFunction = async (userId: string) => {
     };
 
     await axios.post(`${discordApiUrl}/channels/${dmChannelId}/messages`, payload, { headers });
-
-    console.log(`✅ DM enviada com sucesso para: ${user.discordName} (ID: ${user.discordId})`);
 
     return true; // Indica sucesso
   } catch (error: any) {

@@ -71,7 +71,6 @@ export function ExpensesPage() {
         withCredentials: true,
       });
       if (!response.data) return toast.error("Resposta não recebida");
-      console.log("Dados de Deleção:" + response.data);
       await loadFilteredExpenses({
         timeRange,
         category,
@@ -103,8 +102,6 @@ export function ExpensesPage() {
       const token = localStorage.getItem("accessToken") || null;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      console.log("Carregando despesas filtradas...");
-      console.log("Queries:", params);
       const tr = params?.timeRange;
       const { from, to } = convertTimeRangeToParams(tr);
 
@@ -148,7 +145,6 @@ export function ExpensesPage() {
       setItemsPerPage(response.data.pagination.limit);
       setTotalPages(response.data.pagination.totalPages);
       setTotalItems(response.data.pagination.totalItems);
-      console.log("Despesas no período carregadas!");
     } catch (error: any) {
       console.error("Erro ao carregar despesas por período:", error);
     }
@@ -181,8 +177,6 @@ export function ExpensesPage() {
       setPieChartData(response.data.pieChartData);
       setBarChartData(response.data.barChartData);
       setGrowthChartData(response.data.growthChartData);
-
-      console.log("Gráficos no período carregados!");
     } catch (error: any) {
       console.error("Erro ao carregar gráficos:", error);
     }
@@ -207,9 +201,7 @@ export function ExpensesPage() {
       });
 
       if (!response.data) throw new Error(`HTTP ${response.status}`);
-      console.log(response.data.expensesStats);
       setExpensesStats(response.data.expensesStats);
-      console.log("Kpis carregados!");
     } catch (error: any) {
       console.error("Erro ao carregar Kpis:", error);
     }

@@ -1,8 +1,6 @@
-import cron from "node-cron";
 import { prisma } from "../lib/prisma";
 
 export async function cleanExpiredTokens() {
-  console.log("[CRON] Limpando refresh tokens expirados...");
   const now = new Date();
 
   try {
@@ -22,7 +20,6 @@ export async function cleanExpiredTokens() {
     }
 
     if (idsToDelete.length === 0) {
-      console.log("[CRON] Nenhum token expirado encontrado.");
       return;
     }
 

@@ -12,7 +12,6 @@ export async function authRefreshFunction(
 ) {
   try {
     const valid = await isRefreshTokenValid(userId, refreshToken);
-    console.log("👍 Token Válido: " + valid);
     if (!valid) {
       throw new AppError("Refresh token revogado ou inválido", 403);
     }

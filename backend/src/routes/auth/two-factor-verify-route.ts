@@ -1,7 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { AppError } from "../../utils/app-error";
 import { z } from "zod";
-import bcrypt from "bcrypt";
 import type { Payload } from "../../types/auth/refresh-token-types.ts";
 import { verify2faCodeFunction } from "../../functions/auth/verify-2fa-code-function";
 import { ENV } from "../../config/env";
@@ -136,8 +135,6 @@ const twoFactorVerifySchema = {
     },
   },
 };
-
-const userIdSchema = z.uuid();
 
 const bodySchema = z.object({
   code: z.string().min(6).max(6, "O código deve ter 6 dígitos"),

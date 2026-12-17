@@ -4,7 +4,6 @@ import { createApp } from "../../app.ts"; // Importa a função fábrica
 import type { FastifyInstance } from "fastify"; // Importa o tipo FastifyInstance;
 import { createTestUser } from "../../functions/users/create-test-user-function.ts";
 import { deleteUserFunction } from "../../functions/users/delete-user-function.ts";
-import { prisma } from "../../lib/prisma.ts";
 
 // Dados do Usuário Padrão
 const MOCKED_USER = {

@@ -7,19 +7,14 @@ import { createTestExpenseFunction } from "../functions/expenses/create-test-exp
 
 async function main() {
   try {
-    console.log("🔍 Checking for existing seed data...");
-
     const salesCount = await prisma.sale.count();
     const expensesCount = await prisma.expense.count();
 
     const testUser = await createTestUser();
 
     if (salesCount > 0 && expensesCount > 0) {
-      console.log("✔️ Seed já existe. Nada a fazer.");
       return;
     }
-
-    console.log("🚀 Iniciando seeding automático...");
 
     const salesToCreate = [];
     const expensesToCreate = [];
@@ -38,17 +33,15 @@ async function main() {
     }
 
     if (salesCount === 0) {
-      console.log("📌 Inserindo sales...");
       await prisma.sale.createMany({ data: salesToCreate });
     }
 
     if (expensesCount === 0) {
-      console.log("📌 Inserindo expenses...");
       await prisma.expense.createMany({ data: expensesToCreate });
     }
 
     console.log("✨ Seeding concluído.");
-  } catch (error: any) {
+  } catch {
     throw new AppError("Erro ao fazer seeding de dados", 400);
   }
 }

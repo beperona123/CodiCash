@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { AppError } from "../../utils/app-error";
 import { createSaleFunction } from "../../functions/sales/create-sale-function";
-import { appErrorSchema, zodErrorSchema } from "../../types/errors-types";
 import type { FastifyInstance } from "fastify";
 
 const saleCoreProperties = {
@@ -199,7 +198,6 @@ export async function createSaleRoute(app: FastifyInstance) {
           cardFees: Number(result.card_fee_value),
           finalPrice: Number(result.total_value),
         };
-        console.log("MappedSaleId: " + mappedSale.id);
 
         return reply.status(201).send({
           message: "Venda criada com sucesso",

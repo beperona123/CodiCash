@@ -1,4 +1,4 @@
-import { it, expect, beforeAll, afterAll, describe, vi, beforeEach } from "vitest";
+import { it, expect, beforeAll, afterAll, describe } from "vitest";
 import supertest from "supertest";
 import { createApp } from "../../app.ts"; // Importa a função fábrica
 import type { FastifyInstance } from "fastify"; // Importa o tipo FastifyInstance;
@@ -34,7 +34,6 @@ type TwoFactorRequestData = {
 let requestClient: supertest.Agent;
 let testUserId: string;
 let tempToken: string; // Token gerado na primeira etapa (simulando /verify_email ou similar)
-let expiredTempToken: string;
 let twoFactorRequestData: TwoFactorRequestData;
 let createdCode: string;
 let appInstance: FastifyInstance;
@@ -57,7 +56,7 @@ describe("POST /reset_password - Alteração de Senha via 2FA", () => {
       MOCKED_USER.fullName,
     );
 
-    expiredTempToken = await generateExpiredTempTokenFunction(appInstance, payload);
+    await generateExpiredTempTokenFunction(appInstance, payload);
 
     twoFactorRequestData = await createTwoFactorRequestFunction(testUserId);
     createdCode = twoFactorRequestData.code;

@@ -1,7 +1,6 @@
 import z from "zod";
 import type { FastifyInstance } from "fastify";
 import { readDateFilteredSalesFunction } from "../../functions/sales/read-date-filtered-sales-function";
-import { Sale } from "../../types/sales/sale-types";
 import { AppError } from "../../utils/app-error";
 // Estrutura para os KPIs (Key Performance Indicators)
 const salesStatsDoc = {
@@ -90,11 +89,6 @@ const getSalesKPIsSchema = {
     },
   },
 };
-
-const querySchema = z.object({
-  from: z.coerce.date().optional(),
-  to: z.coerce.date().optional(),
-});
 
 export async function getSalesKPIsRoute(app: FastifyInstance) {
   app.get(

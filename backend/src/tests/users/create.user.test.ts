@@ -33,7 +33,7 @@ async function cleanupStaticUserByEmail(email: string) {
       await deleteUserFunction(user.id);
       console.log(`[CLEANUP] Usuário ${email} deletado com sucesso.`);
     }
-  } catch (e) {
+  } catch {
     // Apenas ignora erros de limpeza se o usuário já não existir
     // O teste continuará se o usuário não for encontrado.
     console.warn(`[CLEANUP] Falha ao limpar o usuário ${email}. Ignorando.`);
@@ -112,10 +112,7 @@ describe("POST /create_user - Criação de Novo Usuário", () => {
   // TESTE 3: Falha de Conflito (Email já cadastrado)
   // ----------------------------------------------------
   it("3. Deve retornar 409 (Conflict) se o email já estiver em uso", async () => {
-    const creationResponse = await requestClient
-      .post("/users/create_user")
-      .send(BASE_USER_DATA)
-      .expect(201);
+    await requestClient.post("/users/create_user").send(BASE_USER_DATA).expect(201);
     // 2. Tenta criar outro usuário com o mesmo email
     // 1. Cria um usuário que será o conflito
     const conflictUser = { ...BASE_USER_DATA, name: "Novo Usuário Teste 2" };

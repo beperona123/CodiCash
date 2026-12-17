@@ -1,7 +1,6 @@
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/app-error";
 
-import type { FastifyInstance } from "fastify";
 export async function getUserIdFromAuthStateFunction(state: string) {
   try {
     const existingState = await prisma.authState.findUnique({

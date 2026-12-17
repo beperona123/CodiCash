@@ -39,8 +39,6 @@ export const LoginForm = () => {
         },
       );
 
-      console.log(response.data);
-
       if (response.data.tempToken) {
         localStorage.setItem("tempToken", response.data.tempToken);
         toast.info("Digite o código enviado para o seu e-mail.");

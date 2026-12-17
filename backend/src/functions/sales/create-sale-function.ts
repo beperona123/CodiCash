@@ -1,6 +1,5 @@
 import type { CreateSaleData } from "../../types/sales/sale-types.ts";
 import { prisma } from "../../lib/prisma";
-import { CourseType } from "@prisma/client";
 import { AppError } from "../../utils/app-error";
 export async function createSaleFunction({
   userId,
