@@ -10,8 +10,7 @@ import { ButtonAdd } from "../components/common/ButtonAdd";
 import { TimeRange, Expense } from "../types/types";
 import { ExpensesTypesPie } from "@/components/expenses/ExpensesTypesPie";
 import ExpensesModal from "@/components/common/ExpensesModal";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import { convertTimeRangeToParams } from "../utils/timeRangeTransformations.ts";
 import api from "../api/axios-client.ts";
 export type ExpenseStats = {
@@ -356,7 +355,6 @@ export function ExpensesPage() {
         onSave={handleSaveExpense}
         expense={selectedExpense}
       />
-      <ToastContainer />
     </div>
   );
 }

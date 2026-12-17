@@ -90,7 +90,7 @@ describe("Issue #18 — Login responsivo e UX do Modo Demonstração", () => {
       expect(demoLoginButton).not.toContain("disabled=");
     });
 
-    it("exibe DemoBanner enxuto sem parênteses nem ícone Sparkles quando demoMode=true", () => {
+    it("exibe DemoBanner só com o aviso de dados fictícios quando demoMode=true", () => {
       mockDemoStatus = {
         demoMode: true,
         resetIntervalHours: 6,
@@ -98,8 +98,11 @@ describe("Issue #18 — Login responsivo e UX do Modo Demonstração", () => {
 
       const html = renderWithRouter(<DemoBanner />);
 
-      expect(html).toContain("Restaurar dados");
-      expect(html).toContain("6h");
+      expect(html).toContain("dados fictícios");
+      expect(html).not.toContain("Restaurar dados");
+      expect(html).not.toContain("6h");
+      expect(html).not.toContain("Restauração");
+      expect(html).not.toContain("<button");
       expect(html).not.toContain("(Portfólio)");
       expect(html).not.toContain("lucide-sparkles");
     });

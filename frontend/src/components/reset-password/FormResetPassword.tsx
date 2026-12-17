@@ -4,8 +4,7 @@ import * as Yup from "yup";
 import { Lock, Shield, Eye, EyeClosed } from "lucide-react";
 import api from "../../api/axios-client.ts";
 import { useNavigate, Link } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import { isAxiosError } from "axios";
 import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
 
@@ -51,12 +50,8 @@ export const ResetPasswordForm = () => {
       );
       console.log(response);
       if (response.status === 200) {
-        toast.success("Senha Alterada com Sucesso", {
-          theme: "dark",
-          onClose: () => {
-            navigate("/signin");
-          },
-        });
+        toast.success("Senha alterada com sucesso!", { theme: "dark" });
+        navigate("/signin");
       } else {
         toast.error("Código inválido!", { theme: "dark" });
       }
@@ -213,7 +208,6 @@ export const ResetPasswordForm = () => {
         )}
       </Formik>
 
-      <ToastContainer />
     </div>
   );
 };

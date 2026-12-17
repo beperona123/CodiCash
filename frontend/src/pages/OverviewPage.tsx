@@ -11,7 +11,6 @@ import { useState } from "react";
 import { TimeRange, Sales } from "@/types/types";
 
 import { useEffect } from "react";
-import { toast } from "react-toastify";
 import { convertTimeRangeToParams } from "../utils/timeRangeTransformations.ts";
 import api from "../api/axios-client.ts";
 
@@ -100,7 +99,6 @@ export function OverviewPage() {
     }
   }
   useEffect(() => {
-    toast.success("Pagina Overview Carregada!");
     loadOverviewKPIs({ timeRange });
     loadOverviewCharts({ timeRange });
   }, [timeRange]);

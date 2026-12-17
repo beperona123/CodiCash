@@ -10,7 +10,6 @@ import { SalesTypesBar } from "../components/sales/SalesTypesBar";
 import { useState } from "react";
 import { TimeRange, Sales } from "@/types/types";
 import Modal from "@/components/common/SalesModal";
-import "react-toastify/dist/ReactToastify.css";
 import { useEffect } from "react";
 import api from "../api/axios-client.ts";
 import { toast } from "react-toastify";

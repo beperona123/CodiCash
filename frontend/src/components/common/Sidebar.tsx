@@ -74,9 +74,7 @@ export const Sidebar = () => {
       if (res.data) {
         localStorage.removeItem("accessToken");
         console.log("Logout feito com sucesso!");
-        await setTimeout(() => {
-          navigate("/signin");
-        }, 500); // espera meio segundo pra garantir que o token foi removido
+        navigate("/signin");
         return true;
       } else {
         console.error("Falha ao fazer logout:", res.status);

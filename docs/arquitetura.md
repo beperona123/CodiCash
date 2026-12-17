@@ -43,7 +43,7 @@ O projeto suporta duas arquiteturas de execução controladas por `DEMO_MODE` (`
 | **E-mail (SMTP)** | **Obrigatório** (`EMAIL_USER`, `EMAIL_PASS`) para verificação de conta, recuperação de senha e 2FA | **Opcional / desativado** (placeholders seguros no `env-schema.ts`; fluxos externos bloqueados com `403`) |
 | **Discord (OAuth2 + Bot)** | **Obrigatório** (`DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `DISCORD_BOT_TOKEN`, `DISCORD_TARGET_GUILD_ID`, `BOT_REQUIRED_PERMISSIONS_INT`) | **Opcional / desativado** (integrações externas bloqueadas pelos guardrails do demo) |
 | **Jobs agendados (`node-cron`)** | Ativos por padrão (`ENABLE_CRON_JOBS=true`) | Desativados (`ENABLE_CRON_JOBS=false`) |
-| **Dados e reset** | Dados persistentes reais gerenciados pelos usuários | Conta demo pré-configurada (`DEMO_ADMIN_EMAIL`/`DEMO_ADMIN_PASSWORD`), *lazy reset* (`DEMO_RESET_TTL_HOURS=6`), teto de registros (`DEMO_MAX_RECORDS=150`) e botão manual `POST /demo/reset` |
+| **Dados e reset** | Dados persistentes reais gerenciados pelos usuários | Conta demo pré-configurada (`DEMO_ADMIN_EMAIL`/`DEMO_ADMIN_PASSWORD`), *lazy reset* (`DEMO_RESET_TTL_HOURS=6`), teto de registros (`DEMO_MAX_RECORDS=150`) e endpoint `POST /demo/reset` (sem botão na interface) |
 
 ### Pipeline de publicação em produção (`main` → `production`)
 

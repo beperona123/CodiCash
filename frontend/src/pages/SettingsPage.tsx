@@ -6,7 +6,6 @@ import { Profile } from "../components/settings/Profile";
 import { Security } from "../components/settings/Security";
 import { ProfileConfigsType } from "../types/types";
 import api from "../api/axios-client.ts";
-import { ToastContainer } from "react-toastify";
 import { useDemoStatus } from "../hooks/useDemoStatus";
 export function SettingsPage() {
   const [profileData, setProfileData] = useState<ProfileConfigsType | null>(null);
@@ -66,7 +65,6 @@ export function SettingsPage() {
         <Security {...((profileData ?? {}) as any)} isLoading={loadingProfile} />
         <DangerZone />
       </main>
-      <ToastContainer />
     </div>
   );
 }
