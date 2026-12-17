@@ -57,8 +57,6 @@ export const sendDiscordNotificationToAllUsersFunction = async () => {
       };
 
       await axios.post(`${discordApiUrl}/channels/${dmChannelId}/messages`, payload, { headers });
-
-      console.log(`✅ DM enviada para: ${user.discordName} (ID: ${user.discordId})`);
     } catch (error: any) {
       const status = error.response?.status;
       const message = error.response?.data?.message;
@@ -83,5 +81,3 @@ export const sendDiscordNotificationToAllUsersFunction = async () => {
 
   console.log("Envio de DM por Discord concluído.");
 };
-
-async function generateOverviewDiscordNotificationHtml(discordName: string | null, stats: any) {}

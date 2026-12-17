@@ -31,17 +31,14 @@ InitServer();
 
 if (ENV.ENABLE_CRON_JOBS) {
   cron.schedule("* * * * *", async () => {
-    console.log("🧹 Limpando tokens expirados...");
     await cleanExpiredTokens();
   });
 
   cron.schedule("0 8 1 * *", async () => {
-    console.log("✉ Enviando Emails de Overview...");
     await sendOverviewEmailtoAllUsers();
   });
 
   cron.schedule("0 8 1 * *", async () => {
-    console.log("🤖 Enviando Mensagens do Discord de Overview...");
     await sendDiscordNotificationToAllUsersFunction();
   });
 } else {

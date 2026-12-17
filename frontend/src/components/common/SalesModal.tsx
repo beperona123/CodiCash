@@ -89,25 +89,20 @@ export default function Modal({ title, open, onClose, onSave, sale }: ModalProps
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
         if (sale) {
-          console.log("Atualizar venda");
           // --- EDITAR VENDA ---
-          const response = await api.put(`/sales/${sale.id}`, values, {
+          await api.put(`/sales/${sale.id}`, values, {
             headers,
           });
-          if (!response.data) console.log("Sem resposta na hora de atualizar uma venda!");
         } else {
-          console.log("Nova venda");
           // --- CRIAR VENDA ---
-          const response = await api.post("/sales/create_sale", values, {
+          await api.post("/sales/create_sale", values, {
             headers,
           });
-          if (!response.data) console.log("Sem resposta na hora de criar uma venda!");
         }
         onSave();
         formik.resetForm();
         onClose();
       } catch (error) {
-        console.error(error);
       }
     },
   });

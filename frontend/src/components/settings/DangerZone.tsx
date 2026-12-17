@@ -22,15 +22,13 @@ export const DangerZone = () => {
         headers,
         withCredentials: true,
       });
-      if (!response.data) {
-        console.log("Data");
-      } else {
+      if (response.data) {
         localStorage.removeItem("accessToken");
         toast.success("Conta excluída com sucesso!");
         navigate("/signin");
       }
     } catch (error: any) {
-      console.log("error: " + error);
+      console.error("error: " + error);
     }
   };
 

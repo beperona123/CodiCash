@@ -1,6 +1,5 @@
 import { prisma } from "../../lib/prisma";
 import bcrypt from "bcrypt";
-import { AppError } from "../../utils/app-error";
 import type { CreateUserType } from "../../types/users/user-types";
 
 type OptionalCreateUserType = Partial<CreateUserType>;

@@ -16,7 +16,7 @@ export default fp(async (app) => {
         throw new AppError("Token inválido", 401);
       }
       request.user = { id: decoded.id };
-    } catch (err) {
+    } catch {
       return reply.status(401).send({ message: "Refresh token inválido" });
     }
   });

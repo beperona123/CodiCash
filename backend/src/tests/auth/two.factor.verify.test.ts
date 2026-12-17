@@ -1,10 +1,8 @@
-import { it, expect, beforeAll, afterAll, describe, vi, beforeEach } from "vitest";
+import { it, expect, beforeAll, afterAll, describe } from "vitest";
 import supertest from "supertest";
 import { createApp } from "../../app.ts"; // Importa a função fábrica
 import type { FastifyInstance } from "fastify"; // Importa o tipo FastifyInstance;
 import { createTestUser } from "../../functions/users/create-test-user-function.ts";
-import { deleteUserFunction } from "../../functions/users/delete-user-function.ts";
-import { prisma } from "../../lib/prisma.ts";
 import { generateTwoFactorTempToken } from "../../utils/tokens-service.ts";
 import { createTwoFactorRequestFunction } from "../mocks/create-two-factor-request-function.ts";
 import { deleteTwoFactorRequestFunction } from "../mocks/delete-two-factor-request-function.ts";

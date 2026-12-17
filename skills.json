@@ -3,7 +3,9 @@
     "tdd",
     "code-comments",
     "project-docs",
-    "workflow-gate"
+    "workflow-gate",
+    "impeccable",
+    "portfolio-readme-builder"
   ],
   "sources": []
 }

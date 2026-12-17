@@ -62,7 +62,6 @@ export function OverviewPage() {
 
       if (!response.data) throw new Error(`HTTP ${response.status}`);
       setBalanceStats(response.data.balanceStats);
-      console.log("Kpis carregados!");
     } catch (error: any) {
       console.error("Erro ao carregar Kpis:", error);
     }
@@ -93,7 +92,6 @@ export function OverviewPage() {
       setGrowthChartData(response.data.growthChartData);
       setLineChartData(response.data.lineChartData);
       setDateFilteredSales(response.data.dateFilteredSales);
-      console.log("Gráficos no período carregados!");
     } catch (error: any) {
       console.error("Erro ao carregar gráficos:", error);
     }

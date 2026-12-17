@@ -1,8 +1,7 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { ENV } from "../../config/env";
 import { AppError } from "../../utils/app-error";
-import z, { any } from "zod";
-import type { FastifyJWT } from "@fastify/jwt";
+import z from "zod";
 import { authRefreshFunction } from "../../functions/auth/auth-refresh-function";
 import type { Payload } from "../../types/auth/refresh-token-types.ts";
 
@@ -88,7 +87,6 @@ export async function authRefreshRoute(app: FastifyInstance) {
           throw new AppError("Este token não é de refresh", 401);
         }
 
-        const { id } = decoded;
         const tokens = await authRefreshFunction(app, {
           userId: decoded.id,
           decodedToken: decoded,

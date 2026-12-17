@@ -72,7 +72,6 @@ export const SalesTable = ({
               value={courseType}
               onChange={(e) => {
                 onFilterTypeChange?.(e.target.value);
-                console.log(e.target.value);
               }}
               aria-label="Filtrar por tipo de curso"
             >

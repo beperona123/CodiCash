@@ -1,4 +1,3 @@
-import { email } from "zod";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/app-error";
 

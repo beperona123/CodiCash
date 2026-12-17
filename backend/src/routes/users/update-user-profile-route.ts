@@ -2,7 +2,6 @@ import type { FastifyInstance } from "fastify";
 import { AppError } from "../../utils/app-error";
 import { updateUserProfileFunction } from "../../functions/users/update-user-profile-function";
 import { z } from "zod";
-import { zodToJsonSchema } from "zod-to-json-schema";
 
 const bodySchemaDoc = {
   type: "object",

@@ -1,6 +1,5 @@
 import { it, expect, beforeAll, afterAll, describe } from "vitest";
 import { createApp } from "../../app.ts"; // Ajuste o caminho conforme sua estrutura
-import { prisma } from "../../lib/prisma.ts";
 import type { FastifyInstance } from "fastify";
 import supertest from "supertest";
 import { createTestUser } from "../../functions/users/create-test-user-function.ts";

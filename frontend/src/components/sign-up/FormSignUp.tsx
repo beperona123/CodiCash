@@ -65,7 +65,6 @@ export const SignUpForm = () => {
       } else {
         toast.error("Erro de conexão com o servidor!", { theme: "dark" });
       }
-      console.error(error);
     }
   };
 

@@ -95,7 +95,7 @@ export async function AuthCallbackDiscordRoute(app: FastifyInstance) {
           await app.oauth2DiscordOAuth2.getAccessTokenFromAuthorizationCodeFlow(request);
         const userId = await getUserIdFromAuthStateFunction(state);
         const discordUser = await getDiscordUserFunction(token.access_token);
-        const updatedUser = await updateDiscordUserInfos({
+        await updateDiscordUserInfos({
           userId,
           discordId: discordUser.id,
           username: discordUser.username,
@@ -128,7 +128,7 @@ export async function AuthCallbackDiscordRoute(app: FastifyInstance) {
         }
         return reply.redirect(`${ENV.FRONTEND_URL}/settings`);
       } catch (error: any) {
-        console.log(error);
+        console.error(error);
         throw new AppError("Erro ao redirecionar para vincular discord", 500);
       }
     },

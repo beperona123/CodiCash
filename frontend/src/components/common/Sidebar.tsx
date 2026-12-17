@@ -73,7 +73,6 @@ export const Sidebar = () => {
 
       if (res.data) {
         localStorage.removeItem("accessToken");
-        console.log("Logout feito com sucesso!");
         navigate("/signin");
         return true;
       } else {

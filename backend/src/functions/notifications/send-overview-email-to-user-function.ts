@@ -28,12 +28,6 @@ export async function sendOverviewEmailtoUser(userId: string) {
       "Resumo Rápido: Desempenho Financeiro da Codi Academy (Últimos 30 Dias)",
       htmlContent,
     );
-
-    try {
-      console.log(` Email de overview enviado com sucesso para: ${existingUser.email}`);
-    } catch (error) {
-      console.error(` Erro ao processar/enviar email para o usuário ${existingUser.email}:`, error);
-    }
   } catch (globalError) {
     console.error("Erro fatal na busca de usuário:", globalError);
   }

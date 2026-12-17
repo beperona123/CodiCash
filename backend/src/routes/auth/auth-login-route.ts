@@ -120,7 +120,7 @@ export async function authLoginRoute(app: FastifyInstance) {
       const result = await authLoginFunction(app, { email, password });
       const user = result.user;
       if (user.two_factor_enabled) {
-        const sendResult = await twoFactorSendFunction(user.id);
+        await twoFactorSendFunction(user.id);
 
         const tempToken = await generateTwoFactorTempToken(app, user.id, user.email, user.name);
         return reply.status(200).send({

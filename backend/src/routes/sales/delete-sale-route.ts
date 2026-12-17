@@ -2,7 +2,6 @@ import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import { AppError } from "../../utils/app-error";
 import { deleteSaleFunction } from "../../functions/sales/delete-sale-function";
-import { appErrorSchema, zodErrorSchema } from "../../types/errors-types";
 
 // --- 1. JSON SCHEMA PARA OS PARÂMETROS DA ROTA ---
 const saleParamsSchemaDoc = {

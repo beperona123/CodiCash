@@ -46,22 +46,16 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
     if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken") || null;
-      if (!token) {
-        console.log("Access token não encontrado no localStorage");
-      }
       const config = {
         headers: { Authorization: `Bearer ${token}` },
       };
       const payload = values;
-      console.log(payload);
       const response = await api.post("/auth/verify_password", payload, config);
       if (response.data && response.status == 200) {
-        console.log("Senha verificada");
         if (response.data.isPasswordCorrect) {
           toast.success("Senha confirmada com sucesso");
           setStep(2);
         } else {
-          console.log("Senha incorreta");
           toast.error("Senha incorreta, digite novamente!");
         }
       }
@@ -72,7 +66,6 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
       }
 
       toast.error("Erro ao verificar a senha");
-      console.log(error);
     }
   };
 
@@ -80,22 +73,16 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
     if (demoMode) return;
     try {
       const token = localStorage.getItem("accessToken") || null;
-      if (!token) {
-        console.log("Access token não encontrado no localStorage");
-      }
       const config = {
         headers: { Authorization: `Bearer ${token}` },
       };
       const payload = values;
       const response = await api.patch("/users/update_password", payload, config);
-      console.log(response);
       if (response.data && response.status == 200) {
-        console.log("Senha Enviada");
         toast.success("Senha atualizada com sucesso");
         setStep(0);
       }
     } catch (error) {
-      console.log(error);
     }
   };
 
@@ -111,7 +98,6 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
         console.error("Access token não encontrado no localStorage");
         return;
       }
-      console.log("Token:", token);
       const response = await api.patch(
         "/users/update_two_factor_auth",
         {},
@@ -124,13 +110,7 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
 
       if (response.status === 200) {
         setTwoFactor(!twoFactor);
-        if (twoFactor) {
-          console.log("Configurações de 2FA desativadas com sucesso:", response.data);
-        } else {
-          console.log("Configurações de 2FA ativadas com sucesso:", response.data);
-        }
       }
-      console.log("Olhe a resposta do servidor:", response.data);
     } catch (error) {
       console.error("Erro ao atualizar configurações de notificação por SMS:", error);
     }

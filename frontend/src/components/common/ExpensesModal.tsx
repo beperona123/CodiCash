@@ -54,7 +54,6 @@ export default function ExpensesModal({ title, open, onClose, onSave, expense }:
       const parsedDate = parse(values.date, "dd/MM/yyyy", new Date());
       const dateString = format(parsedDate, "yyyy-MM-dd");
       if (expense) {
-        console.log("Atualizar despesa");
         updateExpenseRequest(expense, values);
       } else {
         createExpenseRequest(values);
@@ -85,11 +84,9 @@ export default function ExpensesModal({ title, open, onClose, onSave, expense }:
       "Content-Type": "application/json",
     };
     if (token) headers["Authorization"] = `Bearer ${token}`;
-    const response = await api.put(`/expenses/${expense.id}`, values, {
+    await api.put(`/expenses/${expense.id}`, values, {
       headers,
     });
-    if (!response.data) console.log("Sem resposta na hora de atualizar uma despesa!");
-    console.log(response.data);
   }
   async function createExpenseRequest(values: any) {
     const token = localStorage.getItem("accessToken") || null;
@@ -98,10 +95,9 @@ export default function ExpensesModal({ title, open, onClose, onSave, expense }:
     };
     if (token) headers["Authorization"] = `Bearer ${token}`;
 
-    const response = await api.post("/expenses/create_expense", values, {
+    await api.post("/expenses/create_expense", values, {
       headers,
     });
-    if (!response.data) console.log("Sem resposta ao criar uma despesa!");
   }
   return (
     <Dialog open={open} onClose={onClose} className="relative z-30">

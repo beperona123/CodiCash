@@ -121,7 +121,7 @@ describe("POST /refresh - Renovação de Token", () => {
     const hashedRevokedToken = await bcrypt.hash(rawRevokedToken, 10);
 
     // 3. Criar o refresh token no banco já revogado
-    const revokedRefreshToken = await prisma.refreshtokens.create({
+    await prisma.refreshtokens.create({
       data: {
         userId: testUserId,
         tokenHash: hashedRevokedToken,

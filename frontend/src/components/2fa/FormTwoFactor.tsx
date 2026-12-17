@@ -28,7 +28,6 @@ export const TwoFactorForm = () => {
           withCredentials: true,
         },
       );
-      console.log(response);
       if (response.status === 200) {
         toast.success("Login efetuado com sucesso!", { theme: "dark" });
         const accessToken = response.data.accessToken;
@@ -45,7 +44,6 @@ export const TwoFactorForm = () => {
       } else {
         toast.error("Erro de conexão com o servidor", { theme: "dark" });
       }
-      console.log(error);
     }
   };
 
@@ -79,7 +77,6 @@ export const TwoFactorForm = () => {
       } else {
         toast.error("Erro de conexão com o servidor", { theme: "dark" });
       }
-      console.log(error);
     }
   }
 

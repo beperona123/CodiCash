@@ -6,7 +6,6 @@ import { createTestUser } from "../../functions/users/create-test-user-function.
 import { deleteUserFunction } from "../../functions/users/delete-user-function.ts";
 import { prisma } from "../../lib/prisma.ts"; // Para verificar o DB
 import { extractRefreshTokenFromHeader } from "../../functions/auth/extract-refresh-token-from-header.ts";
-import { extractTokenValue } from "../../functions/auth/extract-token-value.ts";
 
 // Dados do Usuário Padrão (deve ter 2FA desabilitado para gerar tokens)
 const MOCKED_USER = {

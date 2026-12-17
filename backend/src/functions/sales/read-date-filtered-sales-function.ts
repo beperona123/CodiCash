@@ -1,5 +1,4 @@
 import { prisma } from "../../lib/prisma";
-import { Sale } from "../../types/sales/sale-types";
 
 export async function readDateFilteredSalesFunction(userId: string, filters: any) {
   const { from, to } = filters;

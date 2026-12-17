@@ -161,10 +161,8 @@ export async function resetPasswordRoute(app: FastifyInstance) {
       }
 
       const { code, password } = bodySchema.parse(request.body);
-      console.log("Codigo e nova senha pegas");
 
       const isRightCode = await verify2faCodeFunction({ userId: decoded.id, code });
-      console.log("Codigo verificado: " + isRightCode);
       if (isRightCode) {
         const changedUser = await updateUserPasswordFunction({ userId: decoded.id, password });
         reply.header("Content-Type", "application/json");

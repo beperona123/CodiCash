@@ -48,7 +48,6 @@ export const ResetPasswordForm = () => {
           withCredentials: true,
         },
       );
-      console.log(response);
       if (response.status === 200) {
         toast.success("Senha alterada com sucesso!", { theme: "dark" });
         navigate("/signin");
@@ -62,7 +61,6 @@ export const ResetPasswordForm = () => {
       } else {
         toast.error("Erro de conexão com o servidor", { theme: "dark" });
       }
-      console.log(error);
     }
   };
 

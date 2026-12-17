@@ -16,7 +16,6 @@ const EXPENSE_CATEGORIES = [ExpenseCategory.fixa, ExpenseCategory.variavel];
 
 const EXPENSE_STATUS = [ExpenseStatus.pago, ExpenseStatus.pendente];
 
-const COURSETYPES = ["online", "presencial"];
 export async function createTestExpenseFunction(userId: string, date: Date) {
   const randomExpenseDescription = randomFromArray(EXPENSE_DESCRIPTIONS);
   const randomExpenseCategory = randomFromArray(EXPENSE_CATEGORIES);

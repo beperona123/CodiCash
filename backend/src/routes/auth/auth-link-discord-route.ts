@@ -113,7 +113,7 @@ export async function authLinkDiscordRoute(app: FastifyInstance) {
       } catch (error: any) {
         // Este catch pegará erros de 'AppError', 'createAuthStateFunction' ou rejeições da Promise acima
         app.log.error("Erro ao fazer link com Discord", error);
-        console.log(error);
+        console.error(error);
 
         // 3. Garante que o handler retorne a resposta de erro
         return reply.code(500).send({ error: "Falha ao gerar link" });

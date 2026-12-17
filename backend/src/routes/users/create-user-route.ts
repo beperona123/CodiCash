@@ -114,7 +114,6 @@ export async function createUserRoute(app: FastifyInstance) {
   app.post("/create_user", { schema: createUserSchema }, async (request, reply) => {
     try {
       const { fullName, email, telephone, password } = bodySchema.parse(request.body);
-      console.log("Rota de Criação de Usuário!");
       const result = await createUserFunction({
         fullName,
         email,
@@ -122,7 +121,6 @@ export async function createUserRoute(app: FastifyInstance) {
         password,
       });
 
-      console.log("Usuário criado e retornado!");
       return reply.status(201).send({
         message: "Usuário criado com sucesso",
         user: result,

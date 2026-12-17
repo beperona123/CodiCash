@@ -36,7 +36,6 @@ export function PublicRoute({ children }: PublicRouteProps) {
     verifyLogin();
   }, []);
 
-  console.log("Está logado:" + isLogged);
   if (isLogged === null) return <div>Carregando...</div>;
 
   // Se já está logado, vai pra "/"
