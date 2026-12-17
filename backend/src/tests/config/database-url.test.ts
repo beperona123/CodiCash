@@ -14,12 +14,12 @@ describe("Database URL resolution (Neon serverless + local Postgres)", () => {
 
   it("converts a Neon pooler URL into a direct unpooled migration URL without channel_binding", () => {
     const neonPoolerUrl =
-      "postgresql://neondb_owner:secret@ep-ancient-fog-b6qz1pwa-pooler.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+      "postgresql://neondb_owner:secret@ep-example-host-000000-pooler.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
 
     const migrationUrl = resolveMigrationDatabaseUrl({ DATABASE_URL: neonPoolerUrl });
     const parsed = new URL(migrationUrl);
 
-    expect(parsed.hostname).toBe("ep-ancient-fog-b6qz1pwa.c-2.sa-east-1.aws.neon.tech");
+    expect(parsed.hostname).toBe("ep-example-host-000000.c-2.sa-east-1.aws.neon.tech");
     expect(parsed.searchParams.get("sslmode")).toBe("require");
     expect(parsed.searchParams.get("channel_binding")).toBeNull();
     expect(parsed.searchParams.get("connect_timeout")).toBe("30");
@@ -47,12 +47,12 @@ describe("Database URL resolution (Neon serverless + local Postgres)", () => {
 
   it("keeps the Neon pooler hostname for runtime queries while ensuring sslmode and connect_timeout", () => {
     const neonPoolerUrl =
-      "postgresql://neondb_owner:secret@ep-ancient-fog-b6qz1pwa-pooler.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+      "postgresql://neondb_owner:secret@ep-example-host-000000-pooler.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
 
     const runtimeUrl = resolveRuntimeDatabaseUrl(neonPoolerUrl);
     const parsed = new URL(runtimeUrl);
 
-    expect(parsed.hostname).toBe("ep-ancient-fog-b6qz1pwa-pooler.c-2.sa-east-1.aws.neon.tech");
+    expect(parsed.hostname).toBe("ep-example-host-000000-pooler.c-2.sa-east-1.aws.neon.tech");
     expect(parsed.searchParams.get("sslmode")).toBe("require");
     expect(parsed.searchParams.get("channel_binding")).toBeNull();
     expect(parsed.searchParams.get("connect_timeout")).toBe("30");

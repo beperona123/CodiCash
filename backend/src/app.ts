@@ -143,7 +143,6 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
   app.decorate("authenticate", async (request: any, reply: any) => {
     try {
       const authHeader = request.headers.authorization;
-      console.log("Auth Header:", authHeader);
       if (!authHeader) {
         return reply.status(401).send({ message: "Token ausente" });
       }
@@ -156,8 +155,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
         email: decoded.email,
         name: decoded.name,
       };
-    } catch (err) {
-      console.log("Erro", err);
+    } catch {
       return reply.status(401).send({ message: "Token inválido ou ausente" });
     }
   });

@@ -60,7 +60,7 @@ The project started as the final capstone project at Codi Academy (Challenge VII
 
 ## How to use
 
-Open the [live demo](https://codicash-production.up.railway.app/) in any browser and click **Entrar como Admin Demo (1 clique)** on the login screen. You can explore the dashboard, switch date filters, create, edit, and delete sample sales or expenses, and click **Restaurar dados** in the top bar whenever you want to reset the environment.
+Open the [live demo](https://codicash-production.up.railway.app/) in any browser and click **Entrar com conta de demonstração** on the login screen. You can explore the dashboard, switch date filters, create, edit, and delete sample sales or expenses, and click **Restaurar dados** in the top bar whenever you want to reset the environment.
 
 To inspect the interactive API contract, open [`/docs`](https://codicash-production.up.railway.app/docs) directly in your browser.
 
@@ -105,12 +105,21 @@ flowchart LR
 
 ## Run locally
 
-1. Clone the repository:
+### Option 1 — Docker Compose (fastest)
+
+1. Clone the repository and start the full stack (PostgreSQL, API, and web interface):
    ```bash
    git clone https://github.com/beperona123/CodiCash.git
    cd CodiCash
+   docker compose up --build
    ```
-2. Set up the back-end by copying `backend/.env.example` to `backend/.env` and `backend/.env.local`, then start PostgreSQL and the API:
+2. Open the web app at `http://localhost:5173` and the Swagger API docs at `http://localhost:3000/docs`.
+
+> **Automatic mode (`DEMO_MODE=auto`, Compose default):** if you start the project without real SMTP and Discord credentials, the API detects it automatically and boots in **demo mode** (quick demo login and seeded fictional data, no external accounts required). Once you provide real SMTP and Discord credentials (or set `DEMO_MODE=false`), the app starts in **full mode** with user registration, transactional emails, Discord OAuth2/bot, and scheduled jobs enabled.
+
+### Option 2 — Local development (Node.js + PostgreSQL in Docker)
+
+1. Start PostgreSQL and configure the back-end by copying `backend/.env.example` to `backend/.env` and `backend/.env.local`:
    ```bash
    docker compose up -d db
    cd backend
@@ -119,13 +128,13 @@ flowchart LR
    npm run prisma:migrate
    npm run dev
    ```
-3. In another terminal, configure `frontend/.env` from `frontend/.env.example` and start the web interface:
+2. In another terminal, configure `frontend/.env` from `frontend/.env.example` and start the web interface:
    ```bash
    cd frontend
    npm install
    npm run dev
    ```
-4. Open the web app at `http://localhost:5173` and the Swagger API docs at `http://localhost:3000/docs`.
+3. Open `http://localhost:5173` (dashboard) and `http://localhost:3000/docs` (Swagger).
 
 ## Documentation
 

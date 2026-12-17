@@ -84,7 +84,6 @@ export async function authRefreshRoute(app: FastifyInstance) {
           throw new AppError("Refresh token ausente", 401);
         }
         const decoded = await app.jwt.verify<Payload>(refreshToken);
-        console.log("🔍 Decoded Refresh Token:", JSON.stringify(decoded, null, 2));
         if (decoded.type !== "refresh") {
           throw new AppError("Este token não é de refresh", 401);
         }

@@ -8,10 +8,10 @@ import {
 describe("Database preflight connection check (unmasking Prisma P1001)", () => {
   it("redacts credentials and only exposes host, port, and database name", () => {
     const target = formatSafeDatabaseTarget(
-      "postgresql://neondb_owner:SuperSecret123!@ep-ancient-fog-b6qz1pwa.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require",
+      "postgresql://neondb_owner:SuperSecret123!@ep-example-host-000000.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require",
     );
 
-    expect(target).toBe("ep-ancient-fog-b6qz1pwa.c-2.sa-east-1.aws.neon.tech:5432/neondb");
+    expect(target).toBe("ep-example-host-000000.c-2.sa-east-1.aws.neon.tech:5432/neondb");
     expect(target).not.toContain("neondb_owner");
     expect(target).not.toContain("SuperSecret123");
   });

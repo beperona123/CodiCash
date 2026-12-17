@@ -65,7 +65,6 @@ export async function authLogoutRoute(app: FastifyInstance) {
       try {
         const logoutUserId = userIdSchema.parse((request.user as any).id);
         const refreshToken = await request.cookies?.refreshToken;
-        console.log("Refresh Token no logout:", refreshToken);
         if (!refreshToken) {
           throw new AppError(" O refreshToken não foi encontrado", 401);
         }

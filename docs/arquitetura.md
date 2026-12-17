@@ -33,7 +33,7 @@ flowchart LR
 
 ## Modos de execução e infraestrutura
 
-O projeto suporta duas arquiteturas de execução controladas por `DEMO_MODE` em `backend/src/config/env-schema.ts`:
+O projeto suporta duas arquiteturas de execução controladas por `DEMO_MODE` (`false`, `true` ou `auto`) em `backend/src/config/env-schema.ts`. Com `DEMO_MODE=auto` (padrão do `docker-compose.yml`), a API entra em **modo completo** quando credenciais reais de SMTP e Discord estão preenchidas e cai automaticamente para o **modo demonstração** quando ausentes ou com placeholders:
 
 | Aspecto | Arquitetura Raiz / Modo Completo (`DEMO_MODE=false`, padrão) | Versão Demo Pública em Produção (`DEMO_MODE=true`) |
 |---|---|---|

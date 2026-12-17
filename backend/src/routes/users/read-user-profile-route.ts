@@ -103,7 +103,6 @@ export async function readUserProfileRoute(app: FastifyInstance) {
     { preHandler: [app.authenticate], schema: readUserProfileSchema },
     async (request: any, reply) => {
       try {
-        console.log("Payload do usuário:", request.user);
         const userId = userIdSchema.parse((request.user as any).id);
         const userProfile = await readUserProfileFunction(userId);
         return reply.status(200).send({
