@@ -8,6 +8,7 @@ import { setMask, removeMask } from "react-input-mask-br";
 import { isValidCPF } from "@/utils/isValidCPF";
 import { NumericFormat } from "react-number-format";
 import { toast } from "react-toastify";
+import { apiErrorMessage } from "@/utils/apiErrorMessage";
 import api from "../../api/axios-client.ts";
 
 const SaleSchema = Yup.object().shape({
@@ -103,8 +104,9 @@ export default function Modal({ title, open, onClose, onSave, sale }: ModalProps
         onSave();
         formik.resetForm();
         onClose();
-      } catch {
-        toast.error("Erro ao salvar a venda. Tente novamente.");
+      } catch (error) {
+        const message = apiErrorMessage(error, "Erro ao salvar a venda. Tente novamente.");
+        if (message) toast.error(message);
       }
     },
   });

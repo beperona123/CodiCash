@@ -6,6 +6,7 @@ import { Formik, Form, Field } from "formik";
 import * as Yup from "yup";
 import api from "../../api/axios-client.ts";
 import { toast } from "react-toastify";
+import { apiErrorMessage } from "@/utils/apiErrorMessage";
 import { Mail } from "lucide-react";
 import { Phone } from "lucide-react";
 import { DEMO_DISABLED_MESSAGE, useDemoStatus } from "../../hooks/useDemoStatus";
@@ -93,8 +94,9 @@ export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoadi
       } else {
         toast.error("Erro ao atualizar dados da conta!", { theme: "dark" });
       }
-    } catch {
-      toast.error("Erro ao atualizar dados da conta!", { theme: "dark" });
+    } catch (error) {
+      const message = apiErrorMessage(error, "Erro ao atualizar dados da conta!");
+      if (message) toast.error(message, { theme: "dark" });
     }
   };
 
