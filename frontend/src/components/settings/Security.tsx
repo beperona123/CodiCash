@@ -82,7 +82,8 @@ export const Security = ({ user, isLoading }: { user: ProfileConfigsType; isLoad
         toast.success("Senha atualizada com sucesso");
         setStep(0);
       }
-    } catch (error) {
+    } catch {
+      toast.error("Erro ao atualizar a senha");
     }
   };
 

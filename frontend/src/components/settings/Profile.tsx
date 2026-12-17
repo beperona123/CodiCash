@@ -93,7 +93,8 @@ export const Profile = ({ user, isLoading }: { user: ProfileConfigsType; isLoadi
       } else {
         toast.error("Erro ao atualizar dados da conta!", { theme: "dark" });
       }
-    } catch (error) {
+    } catch {
+      toast.error("Erro ao atualizar dados da conta!", { theme: "dark" });
     }
   };
 
